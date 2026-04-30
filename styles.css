@@ -8,8 +8,8 @@
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     line-height: 1.6;
-    color: #333;
-    background-color: #fff;
+    color: #ffffff;
+    background-color: #1a1a1a;
 }
 
 .container {
@@ -20,8 +20,8 @@ body {
 
 /* Header */
 .header {
-    background: #fff;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    background: #0d0d0d;
+    box-shadow: 0 1px 0 #222222, 0 2px 8px rgba(0,0,0,0.4);
     position: sticky;
     top: 0;
     z-index: 1000;
@@ -29,7 +29,7 @@ body {
 
 .top-bar {
     padding: 1rem 0;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid #222222;
 }
 
 .top-bar .container {
@@ -70,7 +70,7 @@ body {
     margin: 0;
     font-size: 28px;
     font-weight: 800;
-    color: #1a1a1a;
+    color: #ffffff;
     letter-spacing: 1px;
     text-transform: uppercase;
     line-height: 1.2;
@@ -131,24 +131,35 @@ body {
     max-width: 400px;
     width: 100%;
     margin: 0 2rem;
+    background: #2a2a2a;
+    border: 1px solid #444444;
+    border-radius: 6px;
+    overflow: hidden;
 }
 
 .search-bar input {
     flex: 1;
-    padding: 0.8rem;
-    border: 1px solid #ddd;
-    border-radius: 4px 0 0 4px;
+    padding: 0.8rem 1rem;
+    border: none;
+    background: transparent;
     font-size: 0.9rem;
+    color: #ffffff;
+    outline: none;
 }
+.search-bar input::placeholder { color: #888888; }
 
 .search-bar button {
     padding: 0.8rem 1.2rem;
-    background: #000;
-    color: white;
+    background: #7ed321;
+    color: #000000;
     border: none;
-    border-radius: 0 4px 4px 0;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
 }
+.search-bar button:hover { background: #6bb01a; }
 
 .header-icons {
     display: flex;
@@ -157,7 +168,7 @@ body {
 }
 
 .icon-link {
-    color: #333;
+    color: #ffffff;
     font-size: 1.2rem;
     text-decoration: none;
     position: relative;
@@ -181,7 +192,7 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0,0,0,0.5);
+    background: rgba(0,0,0,0.8);
     z-index: 1001;
     opacity: 0;
     visibility: hidden;
@@ -200,8 +211,8 @@ body {
     width: 100%;
     max-width: 400px;
     height: 100vh;
-    background: white;
-    box-shadow: -2px 0 5px rgba(0,0,0,0.1);
+    background: #1a1a1a;
+    box-shadow: -4px 0 20px rgba(0,0,0,0.12);
     z-index: 1002;
     transition: right 0.3s ease;
     display: flex;
@@ -214,7 +225,7 @@ body {
 
 .cart-header {
     padding: 1.5rem;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid #333333;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -222,7 +233,7 @@ body {
 
 .cart-header h3 {
     font-size: 1.2rem;
-    color: #2c3e50;
+    color: #ffffff;
     margin: 0;
 }
 
@@ -231,7 +242,7 @@ body {
     border: none;
     font-size: 1.2rem;
     cursor: pointer;
-    color: #666;
+    color: #999;
     padding: 0.5rem;
 }
 
@@ -239,22 +250,76 @@ body {
     flex: 1;
     overflow-y: auto;
     padding: 1rem;
+    max-height: calc(100vh - 280px); /* Limita la altura para que el footer sea visible */
+}
+
+.empty-cart {
+    text-align: center;
+    color: #999;
+    padding: 3rem 1rem;
+    font-size: 1.1rem;
+}
+
+.quantity-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-top: 0.5rem;
+}
+
+.quantity-controls button {
+    background: #2c3e50;
+    color: white;
+    border: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.quantity-controls button:hover {
+    background: #34495e;
+    transform: scale(1.1);
+}
+
+.quantity-controls span {
+    font-weight: 600;
+    min-width: 20px;
+    text-align: center;
+}
+
+.remove-item {
+    background: none;
+    border: none;
+    color: #dc3545;
+    cursor: pointer;
+    padding: 0.5rem;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+}
+
+.remove-item:hover {
+    color: #c82333;
+    transform: scale(1.2);
 }
 
 .cart-item {
     display: flex;
     align-items: center;
     padding: 1rem;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid #333333;
     position: relative;
 }
 
 .cart-item img {
     width: 80px;
     height: 80px;
-    object-fit: cover;
+    object-fit: contain; /* Cambiado de cover a contain para no recortar */
     border-radius: 4px;
     margin-right: 1rem;
+    background: #2a2a2a; /* Fondo para imágenes con transparencia */
 }
 
 .cart-item-details {
@@ -263,48 +328,23 @@ body {
 
 .cart-item-name {
     font-weight: 600;
-    color: #2c3e50;
+    color: #ffffff;
     margin-bottom: 0.5rem;
 }
 
 .cart-item-price {
-    color: #666;
+    color: #999999;
     font-size: 0.9rem;
 }
 
-.cart-item-quantity {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-top: 0.5rem;
-}
-
-.quantity-btn {
-    background: #f8f9fa;
-    border: none;
-    width: 24px;
-    height: 24px;
-    border-radius: 4px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.cart-item-remove {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    background: none;
-    border: none;
-    color: #dc3545;
-    cursor: pointer;
-}
-
 .cart-footer {
-    padding: 1.5rem;
-    border-top: 1px solid #eee;
-    background: #f8f9fa;
+    padding: 1rem 1.5rem;
+    border-top: 2px solid #e4e4e7;
+    background: #2a2a2a;
+    flex-shrink: 0; /* No se encoge */
+    position: sticky;
+    bottom: 0;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
 }
 
 .cart-total {
@@ -313,25 +353,26 @@ body {
     align-items: center;
     font-size: 1.2rem;
     font-weight: 600;
-    color: #2c3e50;
+    color: #ffffff;
     margin-bottom: 1rem;
 }
 
 .whatsapp-order {
     width: 100%;
-    padding: 1rem;
+    padding: 0.9rem;
     background: #25D366;
     color: white;
     border: none;
-    border-radius: 4px;
+    border-radius: 6px;
     font-weight: 600;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0.8rem;
     transition: all 0.3s ease;
+    font-size: 0.95rem;
 }
 
 .whatsapp-order:hover {
@@ -340,11 +381,11 @@ body {
 
 .clear-cart {
     width: 100%;
-    padding: 1rem;
+    padding: 0.8rem;
     background: #dc3545;
     color: white;
     border: none;
-    border-radius: 4px;
+    border-radius: 6px;
     font-weight: 600;
     cursor: pointer;
     display: flex;
@@ -352,6 +393,7 @@ body {
     justify-content: center;
     gap: 0.5rem;
     transition: all 0.3s ease;
+    font-size: 0.9rem;
 }
 
 .clear-cart:hover {
@@ -360,9 +402,20 @@ body {
 
 /* Navegación Principal */
 .main-nav {
-    background: #fff;
+    background: #0d0d0d;
     padding: 0.5rem 0;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid #222222;
+}
+
+/* Botón hamburguesa - OCULTO en desktop */
+.mobile-menu-btn {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: #ffffff;
+    cursor: pointer;
+    padding: 0.5rem;
 }
 
 .nav-links {
@@ -372,7 +425,7 @@ body {
 }
 
 .nav-links a {
-    color: #333;
+    color: #ffffff;
     text-decoration: none;
     font-weight: 500;
     padding: 0.5rem 0;
@@ -381,7 +434,7 @@ body {
 
 .nav-links a:hover,
 .nav-links a.active {
-    color: #2c3e50;
+    color: #7ed321;
 }
 
 /* Dropdown */
@@ -389,33 +442,34 @@ body {
     position: relative;
 }
 
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
 .dropdown-content {
     display: none;
     position: absolute;
     top: 100%;
     left: 0;
-    background: white;
+    background: #1a1a1a;
     min-width: 200px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
     border-radius: 4px;
     padding: 0.5rem 0;
-}
-
-.dropdown:hover .dropdown-content {
-    display: block;
+    border: 1px solid #333;
 }
 
 .dropdown-content a {
     display: block;
     padding: 0.8rem 1.5rem;
-    color: #333;
+    color: #999999;
     text-decoration: none;
     transition: all 0.3s ease;
 }
 
 .dropdown-content a:hover {
-    background-color: #f8f9fa;
-    color: #2c3e50;
+    background-color: #222222;
+    color: #7ed321;
 }
 
 /* Sección de Productos */
@@ -426,12 +480,12 @@ body {
 
 .products-section h1 {
     font-size: 2.5rem;
-    color: #2c3e50;
+    color: #ffffff;
     margin-bottom: 0.5rem;
 }
 
 .products-count {
-    color: #666;
+    color: #999;
     margin-bottom: 2rem;
 }
 
@@ -443,25 +497,36 @@ body {
 }
 
 .product-card {
-    background: white;
+    background: #1a1a1a;
     border-radius: 8px;
-    padding: 1.5rem;
+    padding: 0.75rem 0.75rem 0.6rem;
     text-align: center;
     transition: all 0.3s ease;
     display: flex;
     flex-direction: column;
     position: relative;
+    border: none;
+    box-shadow: none;
 }
 
 .product-card:hover {
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    background: #2a2a2a;
+    box-shadow: 0 4px 15px rgba(126, 211, 33, 0.3);
+    border: 1px solid #7ed321;
+    transform: translateY(-2px);
 }
 
+/* ==========================================
+   ESTILOS ACTUALIZADOS PARA IMÁGENES DE PRODUCTOS
+   ========================================== */
 .product-card img {
-    width: 100%;
-    height: auto;
-    margin-bottom: 1rem;
+    width: 95%;
+    height: 300px;
+    object-fit: contain;
+    object-position: center;
+    margin-bottom: 0.4rem;
     transition: transform 0.3s ease;
+    background: transparent;
 }
 
 .product-card:hover img {
@@ -470,85 +535,73 @@ body {
 
 .product-card h3 {
     font-size: 1rem;
-    color: #2c3e50;
+    color: #ffffff;
     margin-bottom: 0.5rem;
+    margin-top: 0;
     line-height: 1.4;
-    min-height: 2.8em;
+    min-height: unset;
 }
 
 .product-card .price {
     font-size: 1.5rem;
-    color: #2c3e50;
+    color: #7ed321;
     font-weight: 700;
-    margin: 1rem 0;
+    margin: 0.5rem 0;
 }
 
 .product-card .price-range {
-    color: #666;
+    color: #999;
     font-size: 0.9rem;
     margin-top: -0.5rem;
     margin-bottom: 1rem;
 }
 
 .add-to-cart {
-    background: #000;
-    color: #fff;
+    background: #7ed321;
+    color: #000000;
     border: none;
     padding: 0.8rem;
     border-radius: 4px;
     cursor: pointer;
-    font-weight: 600;
-    transition: all 0.3s ease;
+    font-weight: 700;
+    transition: background 0.2s ease;
     margin-top: auto;
     text-transform: uppercase;
     font-size: 0.9rem;
+    width: 100%;
+    display: block;
 }
 
 .add-to-cart:hover {
-    background: #000;
+    background: #6bb01a;
+}
+
+.add-to-cart-modal {
+    display: block;
 }
 
 /* Footer */
 .footer {
-    background: #000;
+    background: #0d0d0d;
     color: white;
-    padding: 3rem 0 1rem;
+    padding: 2rem 0;
     margin-top: 4rem;
+    text-align: center;
 }
 
 .footer-content {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 2rem;
-    margin-bottom: 2rem;
+    margin: 0 auto;
 }
 
 .footer-section h3 {
-    margin-bottom: 1rem;
-    font-size: 1.2rem;
-}
-
-.social-links {
-    display: flex;
-    gap: 1rem;
-}
-
-.social-links a {
-    color: white;
+    margin-bottom: 0.5rem;
     font-size: 1.5rem;
-    transition: color 0.3s ease;
+    font-weight: 700;
 }
 
-.social-links a:hover {
-    color: #3498db;
-}
-
-.footer-bottom {
-    text-align: center;
-    padding-top: 2rem;
-    border-top: 1px solid rgba(255,255,255,0.1);
-    font-size: 0.9rem;
-    color: rgba(255,255,255,0.7);
+.footer-section p {
+    color: rgba(255,255,255,0.8);
+    font-size: 1rem;
 }
 
 /* Modal Styles */
@@ -571,7 +624,7 @@ body {
 }
 
 .modal-content {
-    background: white;
+    background: #1a1a1a;
     border-radius: 8px;
     width: 100%;
     max-width: 1000px;
@@ -579,6 +632,8 @@ body {
     overflow-y: auto;
     position: relative;
     animation: modalFadeIn 0.3s ease;
+    border: 1px solid #333333;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
 }
 
 @keyframes modalFadeIn {
@@ -594,19 +649,19 @@ body {
 
 .modal-header {
     padding: 1.5rem;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid #333333;
     display: flex;
     justify-content: space-between;
     align-items: center;
     position: sticky;
     top: 0;
-    background: white;
+    background: #1a1a1a;
     z-index: 1;
 }
 
 .modal-header h2 {
     font-size: 1.8rem;
-    color: #2c3e50;
+    color: #ffffff;
     margin: 0;
 }
 
@@ -614,7 +669,7 @@ body {
     background: none;
     border: none;
     font-size: 1.5rem;
-    color: #666;
+    color: #999;
     cursor: pointer;
     padding: 0.5rem;
     transition: color 0.3s ease;
@@ -638,7 +693,7 @@ body {
     position: relative;
     border-radius: 8px;
     overflow: hidden;
-    background: #f8f9fa;
+    background: transparent;
 }
 
 .product-image img {
@@ -658,22 +713,22 @@ body {
 
 .product-info h3 {
     font-size: 1.2rem;
-    color: #2c3e50;
+    color: #ffffff;
     margin-bottom: 1rem;
     padding-bottom: 0.5rem;
-    border-bottom: 2px solid #f8f9fa;
+    border-bottom: 2px solid #e4e4e7;
 }
 
 .price-section .price {
     font-size: 2rem;
-    color: #2c3e50;
+    color: #ffffff;
     font-weight: 700;
     display: block;
     margin-bottom: 1.5rem;
 }
 
 .description-section p {
-    color: #666;
+    color: #52525b;
     line-height: 1.6;
 }
 
@@ -688,18 +743,39 @@ body {
     margin-top: 0.5rem;
 }
 
-.flavor-tag {
-    background-color: #f8f9fa;
-    border: 1px solid #e9ecef;
-    border-radius: 20px;
-    padding: 0.5rem 1rem;
-    color: #495057;
-    font-size: 0.9rem;
-    transition: all 0.3s ease;
+/* Estilo para las opciones de sabor seleccionables */
+.flavor-option {
+    cursor: pointer;
+    display: inline-block;
 }
 
-.flavor-tag:hover {
-    background-color: #e9ecef;
+.flavor-option input[type="radio"] {
+    display: none; /* Ocultar el radio button nativo */
+}
+
+.flavor-tag {
+    background-color: #2a2a2a;
+    border: 2px solid #333333;
+    border-radius: 20px;
+    padding: 0.5rem 1rem;
+    color: #ffffff;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+/* Cuando el sabor está seleccionado */
+.flavor-option input[type="radio"]:checked + .flavor-tag {
+    background-color: #ffffff;
+    color: #ffffff;
+    border-color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 2px 8px rgba(24, 24, 27, 0.3);
+}
+
+/* Hover effect */
+.flavor-option:hover .flavor-tag {
+    background-color: #e4e4e7;
     transform: translateY(-2px);
 }
 
@@ -711,28 +787,30 @@ body {
 .benefits-list li {
     padding: 0.8rem;
     margin-bottom: 0.5rem;
-    background: #f8f9fa;
+    background: #2a2a2a;
     border-radius: 4px;
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    color: #ffffff;
 }
 
 .benefits-list li i {
-    color: #27ae60;
+    color: #999999;
 }
 
 .nutrition-info {
-    background: #f8f9fa;
+    background: #2a2a2a;
     padding: 1.5rem;
     border-radius: 8px;
+    color: #ffffff;
 }
 
 .nutrition-info div {
     display: flex;
     justify-content: space-between;
     padding: 0.5rem 0;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid #d4d4d8;
 }
 
 .nutrition-info div:last-child {
@@ -740,10 +818,10 @@ body {
 }
 
 .dosage-section p {
-    color: #666;
+    color: #52525b;
     line-height: 1.6;
     padding: 1rem;
-    background: #f8f9fa;
+    background: #2a2a2a;
     border-radius: 4px;
 }
 
@@ -754,8 +832,8 @@ body {
 .add-to-cart-modal {
     width: 100%;
     padding: 1rem;
-    background: #2c3e50;
-    color: white;
+    background: #7ed321;
+    color: #ffffff;
     border: none;
     border-radius: 4px;
     font-weight: 600;
@@ -770,7 +848,7 @@ body {
 }
 
 .add-to-cart-modal:hover {
-    background: #34495e;
+    background: #3f3f46;
     transform: translateY(-2px);
 }
 
@@ -784,8 +862,84 @@ body {
         display: none;
     }
 
+    /* MOSTRAR ícono de cuenta en móvil */
+    .account-menu-wrap {
+        display: flex !important;
+    }
+
+    .account-btn {
+        color: #ffffff !important;
+        font-size: 22px !important;
+        color: #ccc;
+        padding: 4px 6px !important;
+    }
+
+    .account-dropdown {
+        right: -8px !important;
+        min-width: 250px !important;
+    }
+
+    /* MOSTRAR botón hamburguesa en móviles */
+    .mobile-menu-btn {
+        display: block;
+    }
+
+    /* Menú móvil */
+    .main-nav .container {
+        position: relative;
+    }
+
     .nav-links {
-        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #0d0d0d;
+        flex-direction: column;
+        gap: 0;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        max-height: 0;
+        overflow: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        transition: max-height 0.3s ease;
+        z-index: 999;
+        border: 1px solid #333333;
+    }
+
+    .nav-links.show {
+        max-height: 100vh;
+        overflow-y: auto;
+    }
+
+    .nav-links li {
+        width: 100%;
+        border-bottom: 1px solid #333;
+    }
+
+    .nav-links > li > a {
+        display: block;
+        padding: 1rem 1.5rem;
+        color: #ffffff;
+    }
+
+    /* Dropdown en móviles */
+    .dropdown-content {
+        position: static;
+        box-shadow: none;
+        background: #2a2a2a;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+        border: none;
+    }
+
+    .dropdown.open .dropdown-content {
+        max-height: 400px;
+    }
+
+    .dropdown-content a {
+        padding: 0.8rem 2rem;
     }
 
     .product-grid {
@@ -794,21 +948,39 @@ body {
     }
 
     .product-card {
-        padding: 1rem;
+        padding: 0.6rem 0.6rem 0.5rem !important;
+        background: #1a1a1a !important;
+        border-radius: 8px !important;
+        box-shadow: none !important;
+        border: 1px solid #2a2a2a !important;
+    }
+
+    .product-card img {
+        height: 230px !important;
+        width: 95% !important;
+        object-fit: contain !important;
+        display: block !important;
+        margin: 0 auto 0.3rem !important;
+        padding: 0 !important;
     }
 
     .product-card h3 {
-        font-size: 0.9rem;
-        min-height: auto;
+        font-size: 0.78rem !important;
+        min-height: unset !important;
+        margin: 0 0 0.15rem !important;
+        line-height: 1.25 !important;
     }
 
-    .product-card .price {
-        font-size: 1.2rem;
+  .product-card .price {
+        font-size: 1.5rem !important;
+        color: #7ed321 !important;
+        font-weight: 700 !important;
+        margin: auto 0 8px !important;
+        margin-top: auto !important;
     }
 
     .add-to-cart {
-        padding: 0.6rem;
-        font-size: 0.8rem;
+        display: none !important;
     }
 
     .product-details {
@@ -817,12 +989,13 @@ body {
 
     .modal-content {
         margin: 0;
-        max-height: 100vh;
+        max-height: calc(100vh - 60px);
         border-radius: 0;
     }
 
     .modal-body {
         padding: 1rem;
+        padding-bottom: 120px;
     }
 
     .modal-header h2 {
@@ -830,12 +1003,139 @@ body {
     }
 
     .product-image {
-        max-height: 300px;
+        max-height: none;
     }
 
     .product-image img {
         object-fit: contain;
-        height: 100%;
+        width: 100%;
+        height: auto;
+        max-height: 280px;
+    }
+
+    /* Imagen nutricional visible en móvil */
+    #modalNutritionImage {
+        width: 100%;
+        height: auto;
+        max-height: 320px;
+        object-fit: contain;
+        margin-top: 12px;
+    }
+
+    /* MEJORAS PARA EL CARRITO EN MÓVIL */
+    .cart-sidebar {
+        max-width: 100%;
+        right: -100%;
+    }
+
+    .cart-header {
+        padding: 1rem;
+    }
+
+    .cart-header h3 {
+        font-size: 1.1rem;
+    }
+
+    .cart-item {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1rem;
+        position: relative;
+    }
+
+    .cart-item img {
+        width: 80px;
+        height: 80px;
+        margin-bottom: 0.5rem;
+        align-self: center;
+        object-fit: contain; /* Cambiado para no recortar */
+        background: #2a2a2a;
+    }
+
+    .cart-item-details {
+        width: 100%;
+    }
+
+    .cart-item-details h4 {
+        font-size: 0.9rem;
+        line-height: 1.4;
+        margin-bottom: 0.5rem;
+        padding-right: 30px; /* Espacio para el botón de eliminar */
+    }
+
+    .cart-item-price {
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .quantity-controls {
+        gap: 0.8rem;
+        margin-top: 0.5rem;
+        justify-content: flex-start;
+    }
+
+    .quantity-controls button {
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+    }
+
+    .quantity-controls span {
+        font-size: 1rem;
+        min-width: 30px;
+    }
+
+    .remove-item {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        padding: 0.5rem;
+        font-size: 1.2rem;
+    }
+
+    .cart-footer {
+        padding: 1rem;
+        padding-bottom: 80px;
+    }
+
+    .cart-total {
+        font-size: 1.2rem;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #eee;
+    }
+
+    .whatsapp-order,
+    .clear-cart {
+        padding: 1rem;
+        font-size: 0.95rem;
+        margin-bottom: 0.8rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.8rem;
+    }
+
+    .whatsapp-order i,
+    .clear-cart i {
+        font-size: 1.3rem;
+    }
+
+    /* Asegurar que los textos de los botones se vean completos */
+    .whatsapp-order {
+        white-space: normal;
+        line-height: 1.4;
+        min-height: 50px;
+    }
+
+    .clear-cart {
+        white-space: nowrap;
+        min-height: 50px;
+    }
+
+    .empty-cart {
+        padding: 2rem 1rem;
+        font-size: 1rem;
     }
 }
 
@@ -856,4 +1156,77 @@ body {
     max-height: 95vh;
     border-radius: 8px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+
+
+/* ═══════════════════════════════════════════
+   BARRA NAVEGACIÓN INFERIOR — SOLO MÓVIL
+   ═══════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+    body {
+        padding-bottom: 70px;
+    }
+
+    .products-section,
+    .main-content {
+        padding-bottom: 2rem;
+    }
+
+    /* WhatsApp sube sobre la barra */
+    .whatsapp-advisor-btn {
+        bottom: 100px !important;
+    }
+
+    /* Barra inferior */
+    .bottom-nav {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 60px;
+        background: #0d0d0d;
+        border-top: 1px solid #222222;
+        z-index: 1000;
+        align-items: stretch;
+    }
+
+    .bottom-nav-item {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        color: #999999;
+        font-size: 0.58rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+        padding: 0;
+        transition: color 0.15s;
+    }
+
+    .bottom-nav-item:active,
+    .bottom-nav-item.active {
+        color: #7ed321;
+    }
+
+    .bottom-nav-item svg {
+        width: 22px;
+        height: 22px;
+        stroke-width: 1.8;
+    }
+}
+
+/* Ocultar barra inferior en desktop */
+@media (min-width: 769px) {
+    .bottom-nav {
+        display: none !important;
+    }
 }

@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Productos — Suplementos DZ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --verde: #7ed321;
+    --verde-dark: #5fa818;
+    --bg: #0a0a0a;
+    --bg-card: #141414;
+    --bg-input: #1c1c1c;
+    --border: #252525;
+    --border2: #333;
+    --text: #f0f0f0;
+    --muted: #666;
+    --error: #ff4757;
+    --warn: #ffa502;
+    --info: #3b82f6;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: #111111;
+    border-bottom: 2px solid var(--verde);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .header-logo { font-size: 18px; font-weight: 900; color: var(--verde); letter-spacing: 1px; }
+  .header-sub { font-size: 12px; color: var(--muted); }
+  .btn-back {
+    display: flex; align-items: center; gap: 6px;
+    background: #1c1c1c; border: 1px solid #333;
+    color: var(--muted); border-radius: 8px;
+    padding: 8px 16px; font-size: 13px; font-weight: 600;
+    cursor: pointer; text-decoration: none;
+    transition: all .2s;
+  }
+  .btn-back:hover { border-color: rgba(126,211,33,.4); color: var(--verde); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+
+  /* ── STATS ── */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 28px; }
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .stat-value { font-size: 28px; font-weight: 900; color: var(--verde); margin-top: 4px; }
+
+  /* ── TOOLBAR ── */
+  .toolbar {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    align-items: center; margin-bottom: 20px;
+  }
+  .search-wrap { position: relative; flex: 1; min-width: 200px; }
+  .search-wrap input {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border2);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    padding: 10px 14px 10px 38px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .search-wrap input:focus { border-color: var(--verde); }
+  .search-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 13px; }
+
+  select {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border2);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color .2s;
+  }
+  select:focus { border-color: var(--verde); }
+
+  .btn-primary {
+    background: var(--verde);
+    color: #000000;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { background: var(--verde-dark); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(126,211,33,.3); }
+
+  .btn-secondary {
+    background: var(--bg-card);
+    color: var(--text);
+    border: 1.5px solid var(--border2);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all .2s;
+  }
+  .btn-secondary:hover { border-color: #f0f0f0; color: #f0f0f0; }
+
+  .btn-danger {
+    background: rgba(255,71,87,.1);
+    color: var(--error);
+    border: 1px solid rgba(255,71,87,.3);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .btn-danger:hover { background: var(--error); color: #fff; }
+
+  .btn-edit {
+    background: rgba(59,130,246,.1);
+    color: var(--info);
+    border: 1px solid rgba(59,130,246,.3);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .btn-edit:hover { background: var(--info); color: #fff; }
+
+  /* ── TABLA ── */
+  .table-wrap {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .table-head {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .table-title { font-size: 14px; font-weight: 700; color: var(--verde); }
+  .table-count { font-size: 12px; color: var(--muted); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .8px;
+    color: var(--muted);
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    background: #141414;
+    white-space: nowrap;
+  }
+  td {
+    padding: 12px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #1c1c1c; }
+
+  .td-img { width: 44px; height: 44px; border-radius: 8px; object-fit: contain; background: #141414; }
+  .td-img-placeholder { width: 44px; height: 44px; border-radius: 8px; background: #141414; display: flex; align-items: center; justify-content: center; }
+  .td-name { font-weight: 600; font-size: 13px; }
+  .td-cat {
+    display: inline-flex; align-items: center;
+    background: #141414;
+    color: #52525b;
+    border: 1px solid #d4d4d8;
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .td-price { font-weight: 700; color: #f0f0f0; }
+  .td-dist { color: var(--muted); font-size: 12px; }
+  .td-actions { display: flex; gap: 6px; }
+  .empty-row td { text-align: center; color: var(--muted); padding: 40px; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.7);
+    backdrop-filter: blur(6px);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 28px;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: modalIn .2s ease;
+  }
+  @keyframes modalIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .modal-title { font-size: 18px; font-weight: 900; }
+  .btn-close {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 4px;
+    transition: color .2s;
+  }
+  .btn-close:hover { color: var(--error); }
+
+  /* ── FORM ── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-full { grid-column: 1 / -1; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+  .field input, .field select, .field textarea {
+    background: var(--bg-input);
+    border: 1.5px solid var(--border2);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    font-family: inherit;
+    transition: border-color .2s;
+    width: 100%;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: #f0f0f0;
+    box-shadow: 0 0 0 3px rgba(24,24,27,.1);
+  }
+  .field textarea { resize: vertical; min-height: 70px; }
+
+  .preview-img {
+    width: 80px; height: 80px;
+    border-radius: 10px;
+    object-fit: contain;
+    background: var(--bg-input);
+    border: 1px solid var(--border2);
+    margin-top: 6px;
+    display: none;
+  }
+
+  .modal-footer {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+
+  /* ── TOAST ── */
+  #toast-box {
+    position: fixed;
+    bottom: 24px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .toast {
+    background: #141414;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.12);
+    border-left: 3px solid #18181b;
+    animation: toastIn .2s ease;
+    max-width: 320px;
+  }
+  .toast.error { border-left-color: var(--error); }
+  .toast.warn  { border-left-color: var(--warn); }
+  @keyframes toastIn { from { transform: translateX(110%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(0,0,0,.15); border-top-color: #f0f0f0; border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(255,255,255,.75);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .loading-overlay.show { display: flex; }
+  .loading-txt { color: #f0f0f0; font-weight: 700; font-size: 14px; }
+
+  /* ── CONFIRM MODAL ── */
+  .confirm-modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    padding: 28px;
+    max-width: 380px;
+    width: 100%;
+    text-align: center;
+  }
+  .confirm-icon { font-size: 40px; margin-bottom: 16px; }
+  .confirm-title { font-size: 18px; font-weight: 900; margin-bottom: 8px; }
+  .confirm-sub { color: var(--muted); font-size: 14px; margin-bottom: 24px; line-height: 1.5; }
+  .confirm-btns { display: flex; gap: 10px; justify-content: center; }
+
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div>
+      <div class="header-logo">SUPLEMENTOS DZ</div>
+      <div class="header-sub">Panel de administración — Productos</div>
+    </div>
+  </div>
+  <a href="index.html" class="btn-back"><i class="fas fa-arrow-left"></i> Volver al catálogo</a>
+</div>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div style="width:40px;height:40px;border:3px solid rgba(126,211,33,.2);border-top-color:var(--verde);border-radius:50%;animation:spin .7s linear infinite;"></div>
+  <div class="loading-txt" id="loadingTxt">Cargando...</div>
+</div>
+
+<!-- MAIN -->
+<div class="container">
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">Total productos</div>
+      <div class="stat-value" id="statTotal">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Proteínas</div>
+      <div class="stat-value" id="statProteinas">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Creatinas</div>
+      <div class="stat-value" id="statCreatinas">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Pre-entreno</div>
+      <div class="stat-value" id="statPreEntreno">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Otros</div>
+      <div class="stat-value" id="statOtros">—</div>
+    </div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="Buscar producto...">
+    </div>
+    <select id="filterCat">
+      <option value="">Todas las categorías</option>
+      <option value="proteinas">Proteínas</option>
+      <option value="creatinas">Creatinas</option>
+      <option value="aminoacidos">Aminoácidos</option>
+      <option value="pre-entreno">Pre-entreno</option>
+      <option value="vitaminas">Vitaminas</option>
+      <option value="hormonales">Hormonales</option>
+      <option value="quemadores">Quemadores</option>
+    </select>
+    <button class="btn-primary" onclick="openModal()">
+      <i class="fas fa-plus"></i> Nuevo producto
+    </button>
+  </div>
+
+  <!-- TABLA -->
+  <div class="table-wrap">
+    <div class="table-head">
+      <div class="table-title">Catálogo de productos</div>
+      <div class="table-count" id="tableCount">— productos</div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Imagen</th>
+            <th>Nombre</th>
+            <th>Categoría</th>
+            <th>Precio público</th>
+            <th>Precio dist.</th>
+            <th>Sabores</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="productsTable">
+          <tr class="empty-row"><td colspan="7">Cargando productos...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL CREAR / EDITAR -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Nuevo producto</div>
+      <button class="btn-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <input type="hidden" id="editId">
+    <div class="form-grid">
+      <div class="field form-full">
+        <label>Nombre del producto *</label>
+        <input type="text" id="fNombre" placeholder="Ej: WHEY GOLD STANDARD 5 LB">
+      </div>
+      <div class="field">
+        <label>Categoría *</label>
+        <select id="fCategoria">
+          <option value="">Seleccionar...</option>
+          <option value="proteinas">Proteínas</option>
+          <option value="creatinas">Creatinas</option>
+          <option value="aminoacidos">Aminoácidos</option>
+          <option value="pre-entreno">Pre-entreno</option>
+          <option value="vitaminas">Vitaminas</option>
+          <option value="hormonales">Hormonales</option>
+          <option value="quemadores">Quemadores</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Descripción corta</label>
+        <input type="text" id="fDescripcion" placeholder="Ej: Recuperación muscular y crecimiento">
+      </div>
+      <div class="field">
+        <label>Precio público (COP) *</label>
+        <input type="number" id="fPrecio" placeholder="375000" min="0">
+      </div>
+      <div class="field">
+        <label>Precio distribuidor (COP) *</label>
+        <input type="number" id="fPrecioDist" placeholder="300000" min="0">
+      </div>
+      <div class="field">
+        <label>Costo base (COP)</label>
+        <input type="number" id="fCosto" placeholder="0" min="0">
+      </div>
+      <div class="field form-full">
+        <label>Imagen principal</label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="text" id="fImagen" placeholder="https://... o subí una imagen" oninput="previewImg('fImagen','prevImagen')" style="flex:1;min-width:200px;">
+          <label style="background:rgba(126,211,33,.1);border:1.5px solid rgba(126,211,33,.3);color:var(--verde);border-radius:10px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;">
+            <i class="fas fa-upload"></i> Subir foto
+            <input type="file" id="fileImagen" accept="image/*" style="display:none;" onchange="uploadImage(this,'fImagen','prevImagen','uploadLblImagen')">
+          </label>
+        </div>
+        <div id="uploadLblImagen" style="font-size:11px;color:var(--muted);margin-top:4px;"></div>
+        <img id="prevImagen" class="preview-img" alt="preview">
+      </div>
+      <div class="field form-full">
+        <label>Imagen nutricional</label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="text" id="fImagenNutri" placeholder="https://... o subí una imagen" oninput="previewImg('fImagenNutri','prevImagenNutri')" style="flex:1;min-width:200px;">
+          <label style="background:rgba(126,211,33,.1);border:1.5px solid rgba(126,211,33,.3);color:var(--verde);border-radius:10px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;">
+            <i class="fas fa-upload"></i> Subir foto
+            <input type="file" id="fileImagenNutri" accept="image/*" style="display:none;" onchange="uploadImage(this,'fImagenNutri','prevImagenNutri','uploadLblImagenNutri')">
+          </label>
+        </div>
+        <div id="uploadLblImagenNutri" style="font-size:11px;color:var(--muted);margin-top:4px;"></div>
+        <img id="prevImagenNutri" class="preview-img" alt="preview nutricional">
+      </div>
+      <div class="field form-full">
+        <label>Sabores disponibles <span style="color:var(--muted);font-weight:400;text-transform:none;">(separados por coma)</span></label>
+        <input type="text" id="fSabores" placeholder="CHOCOLATE, VAINILLA, COOKIES & CREAM">
+      </div>
+      <div class="field form-full">
+        <label>Beneficios <span style="color:var(--muted);font-weight:400;text-transform:none;">(separados por coma)</span></label>
+        <textarea id="fBeneficios" placeholder="Alta concentración de proteína, Rápida absorción, Ideal post-entrenamiento"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary" id="btnSave" onclick="saveProduct()">
+        <i class="fas fa-save"></i> Guardar producto
+      </button>
+      <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMAR ELIMINAR -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="confirm-modal">
+    <div class="confirm-icon">🗑️</div>
+    <div class="confirm-title">¿Eliminar producto?</div>
+    <div class="confirm-sub" id="confirmText">Esta acción no se puede deshacer.</div>
+    <div class="confirm-btns">
+      <button class="btn-danger" id="btnConfirmDelete" style="padding:10px 20px;font-size:14px;">Sí, eliminar</button>
+      <button class="btn-secondary" onclick="closeConfirm()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-box"></div>
+
+<script>
+'use strict';
+
+// ── SUPABASE ──────────────────────────────────────────────
+const SUPABASE_URL  = 'https://jixcnomdezbltmdfiaye.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImppeGNub21kZXpibHRtZGZpYXllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0NDEyOTUsImV4cCI6MjA5MTAxNzI5NX0.k2gA46nbztPHchBOMAi3r8lJeu1dl9wz0tAvM8-jwd0';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+// ── ESTADO ───────────────────────────────────────────────
+let allProducts = [];
+let filteredProducts = [];
+let deleteTargetId = null;
+
+// ── HELPERS ──────────────────────────────────────────────
+function fmt(n) {
+  return '$' + Number(n || 0).toLocaleString('es-CO');
+}
+
+function toast(msg, type = 'success') {
+  const box = document.getElementById('toast-box');
+  const t = document.createElement('div');
+  t.className = 'toast' + (type === 'error' ? ' error' : type === 'warn' ? ' warn' : '');
+  const icon = type === 'error' ? '✕' : type === 'warn' ? '⚠' : '✓';
+  t.innerHTML = `<span style="font-weight:900;font-size:16px;">${icon}</span><span>${msg}</span>`;
+  box.appendChild(t);
+  setTimeout(() => t.remove(), 4000);
+}
+
+function showLoading(txt = 'Guardando...') {
+  document.getElementById('loadingTxt').textContent = txt;
+  document.getElementById('loadingOverlay').classList.add('show');
+}
+
+function hideLoading() {
+  document.getElementById('loadingOverlay').classList.remove('show');
+}
+
+function previewImg(inputId, imgId) {
+  const url = document.getElementById(inputId).value.trim();
+  const img = document.getElementById(imgId);
+  if (url) { img.src = url; img.style.display = 'block'; }
+  else { img.style.display = 'none'; }
+}
+
+// ── CARGAR PRODUCTOS ──────────────────────────────────────
+async function loadProducts() {
+  const { data, error } = await sb
+    .from('productos')
+    .select('id,name,category,description,price,precio_distribuidor,base_cost,image_url,nutrition_image_url,benefits,flavors,active');
+
+  if (error) { toast('Error cargando productos', 'error'); return; }
+
+  allProducts = data || [];
+  updateStats();
+  applyFilters();
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent = allProducts.length;
+  document.getElementById('statProteinas').textContent = allProducts.filter(p => p.category === 'proteinas').length;
+  document.getElementById('statCreatinas').textContent = allProducts.filter(p => p.category === 'creatinas').length;
+  document.getElementById('statPreEntreno').textContent = allProducts.filter(p => p.category === 'pre-entreno').length;
+  const otros = allProducts.filter(p => !['proteinas','creatinas','pre-entreno'].includes(p.category)).length;
+  document.getElementById('statOtros').textContent = otros;
+}
+
+function applyFilters() {
+  const search = document.getElementById('searchInput').value.toLowerCase().trim();
+  const cat    = document.getElementById('filterCat').value;
+
+  filteredProducts = allProducts.filter(p => {
+    const matchSearch = !search || p.name.toLowerCase().includes(search);
+    const matchCat    = !cat || p.category === cat;
+    return matchSearch && matchCat;
+  });
+
+  renderTable();
+}
+
+function renderTable() {
+  const tb = document.getElementById('productsTable');
+  document.getElementById('tableCount').textContent = filteredProducts.length + ' productos';
+
+  if (!filteredProducts.length) {
+    tb.innerHTML = '<tr class="empty-row"><td colspan="7">No se encontraron productos</td></tr>';
+    return;
+  }
+
+  tb.innerHTML = filteredProducts.map(p => {
+    const sabores = Array.isArray(p.flavors) ? p.flavors.slice(0, 3).join(', ') + (p.flavors.length > 3 ? '...' : '') : '—';
+    const imgHtml = p.image_url
+      ? `<img src="${p.image_url}" class="td-img" onerror="this.style.display='none'">`
+      : `<div class="td-img-placeholder"><i class="fas fa-image" style="color:#333;font-size:18px;"></i></div>`;
+
+    return `<tr>
+      <td>${imgHtml}</td>
+      <td><div class="td-name">${p.name}</div></td>
+      <td><span class="td-cat">${p.category || '—'}</span></td>
+      <td class="td-price">${fmt(p.price)}</td>
+      <td class="td-dist">${fmt(p.precio_distribuidor)}</td>
+      <td style="font-size:11px;color:var(--muted);max-width:150px;">${sabores}</td>
+      <td>
+        <div class="td-actions">
+          <button class="btn-edit" onclick="openEditModal('${p.id}')"><i class="fas fa-edit"></i> Editar</button>
+          <button class="btn-danger" onclick="confirmDelete('${p.id}', '${p.name.replace(/'/g,"\\'")}')"><i class="fas fa-trash"></i></button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ── MODAL CREAR ───────────────────────────────────────────
+function openModal() {
+  document.getElementById('modalTitle').textContent = 'Nuevo producto';
+  document.getElementById('editId').value = '';
+  clearForm();
+  document.getElementById('productModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('productModal').classList.remove('open');
+}
+
+function clearForm() {
+  ['fNombre','fDescripcion','fPrecio','fPrecioDist','fCosto','fImagen','fImagenNutri','fSabores','fBeneficios'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('fCategoria').value = '';
+  document.getElementById('prevImagen').style.display = 'none';
+  document.getElementById('prevImagenNutri').style.display = 'none';
+}
+
+// ── MODAL EDITAR ──────────────────────────────────────────
+function openEditModal(id) {
+  const p = allProducts.find(x => x.id === id);
+  if (!p) return;
+
+  document.getElementById('modalTitle').textContent = 'Editar producto';
+  document.getElementById('editId').value = p.id;
+  document.getElementById('fNombre').value      = p.name || '';
+  document.getElementById('fCategoria').value   = p.category || '';
+  document.getElementById('fDescripcion').value = p.description || '';
+  document.getElementById('fPrecio').value      = p.price || '';
+  document.getElementById('fPrecioDist').value  = p.precio_distribuidor || '';
+  document.getElementById('fCosto').value       = p.base_cost || '';
+  document.getElementById('fImagen').value      = p.image_url || '';
+  document.getElementById('fImagenNutri').value = p.nutrition_image_url || '';
+
+  // Sabores
+  const flavors = Array.isArray(p.flavors) ? p.flavors.join(', ') : '';
+  document.getElementById('fSabores').value = flavors;
+
+  // Beneficios
+  const benefits = Array.isArray(p.benefits) ? p.benefits.join(', ') : '';
+  document.getElementById('fBeneficios').value = benefits;
+
+  // Previews
+  if (p.image_url) {
+    const img = document.getElementById('prevImagen');
+    img.src = p.image_url;
+    img.style.display = 'block';
+  }
+  if (p.nutrition_image_url) {
+    const img2 = document.getElementById('prevImagenNutri');
+    img2.src = p.nutrition_image_url;
+    img2.style.display = 'block';
+  }
+
+  document.getElementById('productModal').classList.add('open');
+}
+
+// ── GUARDAR ───────────────────────────────────────────────
+async function saveProduct() {
+  const name    = document.getElementById('fNombre').value.trim();
+  const cat     = document.getElementById('fCategoria').value;
+  const price   = parseFloat(document.getElementById('fPrecio').value);
+  const dist    = parseFloat(document.getElementById('fPrecioDist').value);
+
+  if (!name)        return toast('El nombre es obligatorio', 'error');
+  if (!cat)         return toast('Seleccioná una categoría', 'error');
+  if (isNaN(price)) return toast('El precio público es obligatorio', 'error');
+  if (isNaN(dist))  return toast('El precio distribuidor es obligatorio', 'error');
+
+  const saboresRaw  = document.getElementById('fSabores').value.trim();
+  const benefRaw    = document.getElementById('fBeneficios').value.trim();
+  const flavors     = saboresRaw  ? saboresRaw.split(',').map(s => s.trim()).filter(Boolean)  : [];
+  const benefits    = benefRaw    ? benefRaw.split(',').map(s => s.trim()).filter(Boolean)    : [];
+
+  const payload = {
+    name,
+    category:              cat,
+    description:           document.getElementById('fDescripcion').value.trim(),
+    price,
+    precio_distribuidor:   dist,
+    base_cost:             parseFloat(document.getElementById('fCosto').value) || 0,
+    image_url:             document.getElementById('fImagen').value.trim() || null,
+    nutrition_image_url:   document.getElementById('fImagenNutri').value.trim() || null,
+    flavors,
+    benefits,
+    active:                true,
+    updated_at:            new Date().toISOString(),
+  };
+
+  const editId = document.getElementById('editId').value;
+  showLoading(editId ? 'Actualizando producto...' : 'Guardando producto...');
+
+  let error;
+  if (editId) {
+    ({ error } = await sb.from('productos').update(payload).eq('id', editId));
+  } else {
+    ({ error } = await sb.from('productos').insert(payload));
+  }
+
+  hideLoading();
+
+  if (error) {
+    toast('Error al guardar: ' + error.message, 'error');
+    return;
+  }
+
+  toast(editId ? `"${name}" actualizado ✓` : `"${name}" agregado ✓`);
+  closeModal();
+  await loadProducts();
+}
+
+// ── ELIMINAR ──────────────────────────────────────────────
+function confirmDelete(id, name) {
+  deleteTargetId = id;
+  document.getElementById('confirmText').textContent = `¿Eliminar "${name}"? Esta acción no se puede deshacer.`;
+  document.getElementById('productModal').classList.remove('open');
+  document.getElementById('confirmModal').classList.add('open');
+}
+
+function closeConfirm() {
+  deleteTargetId = null;
+  document.getElementById('confirmModal').classList.remove('open');
+}
+
+document.getElementById('btnConfirmDelete').addEventListener('click', async () => {
+  if (!deleteTargetId) return;
+  showLoading('Eliminando...');
+  const { error } = await sb.from('productos').delete().eq('id', deleteTargetId);
+  hideLoading();
+  closeConfirm();
+  if (error) { toast('Error al eliminar', 'error'); return; }
+  toast('Producto eliminado');
+  await loadProducts();
+});
+
+// ── EVENTOS ───────────────────────────────────────────────
+document.getElementById('searchInput').addEventListener('input', applyFilters);
+document.getElementById('filterCat').addEventListener('change', applyFilters);
+
+// Cerrar modales al hacer clic afuera
+document.getElementById('productModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('productModal')) closeModal();
+});
+document.getElementById('confirmModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('confirmModal')) closeConfirm();
+});
+
+
+async function uploadImage(input, urlFieldId, previewId, labelId) {
+  const file = input.files[0];
+  if (!file) return;
+  const lbl = document.getElementById(labelId);
+  lbl.textContent = 'Subiendo...';
+  lbl.style.color = 'var(--verde)';
+  const ext = file.name.split('.').pop();
+  const filename = Date.now() + '_' + Math.random().toString(36).slice(2) + '.' + ext;
+  const { data, error } = await sb.storage.from('productos').upload(filename, file, { upsert: true });
+  if (error) {
+    lbl.textContent = 'Error al subir: ' + error.message;
+    lbl.style.color = 'var(--error)';
+    return;
+  }
+  const { data: urlData } = sb.storage.from('productos').getPublicUrl(filename);
+  const url = urlData.publicUrl;
+  document.getElementById(urlFieldId).value = url;
+  const img = document.getElementById(previewId);
+  img.src = url;
+  img.style.display = 'block';
+  lbl.textContent = 'Imagen subida correctamente';
+  lbl.style.color = 'var(--verde)';
+  setTimeout(() => { lbl.textContent = ''; }, 3000);
+}
+
+// ── INIT ─────────────────────────────────────────────────
+loadProducts();
+</script>
+</body>
+</html>

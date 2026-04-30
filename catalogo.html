@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo Mayorista - Suplementos DZ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- Cargar productos igual que en index.html -->
+    <script src="products/proteinas.js"></script>
+    <script src="products/creatinas.js"></script>
+    <script src="products/aminoacidos.js"></script>
+    <script src="products/pre-entreno.js"></script>
+    <script src="products/vitaminas.js"></script>
+    <script src="products/hormonales.js"></script>
+    <script src="products/quemadores.js"></script>
+
+    <style>
+        /* ══ VARIABLES ══ */
+        :root {
+            --verde:  #7ed321;
+            --negro:  #0a0a0a;
+            --gris:   #1c1c1c;
+            --borde:  #252525;
+            --texto:  #f0f0f0;
+            --muted:  #666;
+            --desc:   20;
+        }
+
+        /* ══ PANTALLA NORMAL (preview) ══ */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0a0a0a;
+            color: var(--texto);
+        }
+
+        /* Barra de herramientas (solo pantalla, no PDF) */
+        .toolbar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: #141414;
+            border-bottom: 1px solid var(--borde);
+            box-shadow: 0 1px 4px rgba(0,0,0,.06);
+            padding: 14px 28px;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 16px; flex-wrap: wrap;
+        }
+
+        .toolbar-logo {
+            display: flex; align-items: center; gap: 10px;
+        }
+        .toolbar-logo img { height: 36px; }
+        .toolbar-logo span { font-size: 15px; font-weight: 900; color: #f0f0f0; letter-spacing: 1px; }
+
+        .toolbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+        .toolbar-info {
+            font-size: 13px; color: var(--muted);
+            display: flex; align-items: center; gap: 6px;
+        }
+
+        .btn-pdf {
+            display: flex; align-items: center; gap: 8px;
+            background: #7ed321;
+            color: #000000; border: none; border-radius: 10px;
+            padding: 11px 22px; font-size: 14px; font-weight: 800;
+            cursor: pointer; font-family: inherit;
+            transition: transform .2s, box-shadow .2s;
+            box-shadow: 0 4px 16px rgba(0,0,0,.15);
+        }
+        .btn-pdf:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+
+        .btn-back {
+            display: flex; align-items: center; gap: 7px;
+            background: #141414; border: 1px solid #252525;
+            color: var(--muted); border-radius: 10px;
+            padding: 10px 18px; font-size: 13px; font-weight: 600;
+            cursor: pointer; font-family: inherit; text-decoration: none;
+            transition: border-color .2s, color .2s;
+        }
+        .btn-back:hover { border-color: #f0f0f0; color: #f0f0f0; }
+
+        /* ══ CONTENIDO DEL CATÁLOGO ══ */
+        .catalogo {
+            max-width: 900px;
+            margin: 100px auto 60px;
+            padding: 0 20px;
+        }
+
+        /* PORTADA */
+        .portada {
+            background: linear-gradient(160deg, #18181b 0%, #27272a 100%);
+            border: 1px solid #3f3f46;
+            border-radius: 20px;
+            padding: 64px 52px;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            color: #ffffff;
+        }
+
+        .portada::before {
+            content: '';
+            position: absolute;
+            top: -100px; left: 50%; transform: translateX(-50%);
+            width: 600px; height: 400px;
+            background: radial-gradient(ellipse, rgba(255,255,255,.05) 0%, transparent 65%);
+            pointer-events: none;
+        }
+
+        .portada-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.15);
+            color: #e4e4e7; border-radius: 50px;
+            padding: 6px 18px; font-size: 12px;
+            font-weight: 700; letter-spacing: 1.5px;
+            text-transform: uppercase; margin-bottom: 24px;
+        }
+
+        .portada h1 {
+            font-size: clamp(32px, 6vw, 52px);
+            font-weight: 900; line-height: 1.1;
+            margin-bottom: 12px; color: #ffffff;
+        }
+
+        .portada h1 span { color: #a1a1aa; }
+
+        .portada .sub {
+            font-size: 16px; color: #a1a1aa;
+            margin-bottom: 36px; line-height: 1.6;
+        }
+
+        .portada-stats {
+            display: flex; justify-content: center; gap: 32px; flex-wrap: wrap;
+        }
+
+        .pstat { text-align: center; }
+        .pstat .num { font-size: 28px; font-weight: 900; color: #ffffff; }
+        .pstat .lbl { font-size: 12px; color: #a1a1aa; margin-top: 2px; }
+
+        .portada-fecha {
+            margin-top: 32px;
+            font-size: 12px; color: #666;
+            border-top: 1px solid #3f3f46;
+            padding-top: 20px;
+        }
+
+        /* SECCIÓN POR CATEGORÍA */
+        .categoria-seccion { margin-bottom: 44px; }
+
+        .categoria-header {
+            display: flex; align-items: center; gap: 14px;
+            background: #141414;
+            border: 1px solid var(--borde);
+            border-left: 4px solid #18181b;
+            border-radius: 12px;
+            padding: 18px 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 4px rgba(0,0,0,.05);
+        }
+
+        .categoria-emoji { font-size: 28px; }
+
+        .categoria-info h2 { font-size: 20px; font-weight: 900; color: #f0f0f0; }
+        .categoria-info p  { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+        .categoria-count {
+            margin-left: auto;
+            background: #141414;
+            border: 1px solid #252525;
+            color: #52525b;
+            border-radius: 8px;
+            padding: 4px 14px;
+            font-size: 12px; font-weight: 700;
+        }
+
+        /* TARJETAS */
+        .productos-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .prod-card {
+            background: #141414;
+            border: 1px solid var(--borde);
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: box-shadow .2s, border-color .2s;
+            box-shadow: 0 1px 4px rgba(0,0,0,.05);
+        }
+
+        .prod-card:hover { border-color: #a1a1aa; box-shadow: 0 4px 16px rgba(0,0,0,.1); }
+
+        .prod-img-wrap {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: #141414;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .prod-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 12px;
+            transition: transform .2s;
+        }
+
+        .prod-card:hover .prod-img-wrap img { transform: scale(1.04); }
+
+        .prod-card-body {
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .prod-nombre {
+            font-size: 13px;
+            font-weight: 800;
+            line-height: 1.3;
+            margin-bottom: 4px;
+            color: #f0f0f0;
+        }
+
+        .prod-desc {
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 12px;
+            line-height: 1.4;
+            flex: 1;
+        }
+
+        .prod-precios {
+            border-top: 1px solid var(--borde);
+            padding-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .precio-publico {
+            font-size: 11px;
+            color: var(--muted);
+            text-decoration: line-through;
+        }
+
+        .precio-mayor {
+            font-size: 17px;
+            font-weight: 900;
+            color: #f0f0f0;
+        }
+
+        /* FOOTER CATÁLOGO */
+        .catalogo-footer {
+            background: #141414;
+            border: 1px solid var(--borde);
+            border-radius: 16px;
+            padding: 28px 32px;
+            text-align: center;
+            margin-top: 40px;
+            box-shadow: 0 1px 4px rgba(0,0,0,.05);
+        }
+
+        .catalogo-footer h3 { font-size: 18px; font-weight: 900; margin-bottom: 8px; color: #f0f0f0; }
+        .catalogo-footer p  { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+
+        .footer-contacto {
+            display: flex; justify-content: center; gap: 24px; flex-wrap: wrap;
+        }
+
+        .footer-item {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 14px; font-weight: 600; color: #f0f0f0;
+        }
+
+        .footer-item i { color: #666; }
+
+
+        /* ══ ESTILOS DE IMPRESIÓN ══ */
+        @media print {
+            @page {
+                size: A4;
+                margin: 15mm 15mm 15mm 15mm;
+            }
+
+            body {
+                background: #fff !important;
+                color: #000 !important;
+                font-size: 12px;
+            }
+
+            .toolbar { display: none !important; }
+
+            .catalogo {
+                max-width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            /* Portada en blanco/negro */
+            .portada {
+                background: #f8f8f8 !important;
+                border: 2px solid #7ed321 !important;
+                border-radius: 8px !important;
+                padding: 40px !important;
+                margin-bottom: 20px !important;
+                page-break-after: always;
+            }
+
+            .portada::before { display: none; }
+            .portada h1 { color: #000 !important; font-size: 36px !important; }
+            .portada h1 span { color: #5fa818 !important; }
+            .portada .sub { color: #444 !important; }
+            .portada-badge { color: #5fa818 !important; border-color: #5fa818 !important; background: #1a2a0a !important; }
+            .pstat .num { color: #5fa818 !important; }
+            .pstat .lbl { color: #555 !important; }
+            .portada-fecha { color: #666 !important; border-color: #ddd !important; }
+            .portada-stats { gap: 20px !important; }
+
+            /* Secciones */
+            .categoria-seccion {
+                page-break-inside: avoid;
+                margin-bottom: 24px !important;
+            }
+
+            .categoria-header {
+                background: #f0f8e0 !important;
+                border-color: #ccc !important;
+                border-left-color: #5fa818 !important;
+                border-radius: 6px !important;
+                padding: 12px 16px !important;
+                margin-bottom: 8px !important;
+            }
+
+            .categoria-info h2 { color: #000 !important; font-size: 16px !important; }
+            .categoria-info p  { color: #555 !important; }
+            .categoria-count { color: #5fa818 !important; background: #f0f8e0 !important; border-color: #5fa818 !important; }
+
+            /* Tarjetas con foto */
+            .productos-grid {
+                grid-template-columns: repeat(3, 1fr) !important;
+                gap: 8px !important;
+            }
+
+            .prod-card {
+                background: #fff !important;
+                border: 1px solid #ddd !important;
+                border-radius: 8px !important;
+                break-inside: avoid;
+            }
+
+            .prod-img-wrap {
+                background: #f8f8f8 !important;
+            }
+
+            .prod-card-body { padding: 10px !important; }
+            .prod-nombre { font-size: 11px !important; color: #000 !important; }
+            .prod-desc   { font-size: 10px !important; color: #666 !important; }
+            .prod-precios { border-color: #eee !important; }
+            .precio-publico { color: #999 !important; font-size: 10px !important; }
+            .precio-mayor   { color: #5fa818 !important; font-size: 14px !important; }
+            .ganancia { color: #5fa818 !important; background: #f0f8e0 !important; border-color: #5fa818 !important; font-size: 10px !important; }
+
+            /* Footer */
+            .catalogo-footer {
+                background: #f8f8f8 !important;
+                border-color: #ccc !important;
+                border-radius: 6px !important;
+                padding: 20px !important;
+                margin-top: 20px !important;
+            }
+
+            .catalogo-footer h3 { color: #000 !important; }
+            .catalogo-footer p  { color: #555 !important; }
+            .footer-item { color: #000 !important; font-size: 13px !important; }
+            .footer-item i { color: #5fa818 !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- BARRA DE HERRAMIENTAS (solo en pantalla) -->
+<div class="toolbar">
+    <div class="toolbar-logo">
+        <img src="LOGO.png" alt="Logo" onerror="this.style.display='none'">
+        <span>CATÁLOGO MAYORISTA</span>
+    </div>
+    <div class="toolbar-actions">
+        <div class="toolbar-info">
+            <i class="fas fa-info-circle" style="color:#6b7280"></i>
+            Al imprimir activa <strong style="color:#fff">"Gráficos de fondo"</strong> para que salgan las fotos
+        </div>
+        <a class="btn-back" href="admin.html">
+            <i class="fas fa-arrow-left"></i> Volver al panel
+        </a>
+        <button class="btn-pdf" onclick="window.print()">
+            <i class="fas fa-file-pdf"></i> Generar PDF
+        </button>
+    </div>
+</div>
+
+<!-- CATÁLOGO -->
+<div class="catalogo" id="catalogo">
+
+    <!-- PORTADA -->
+    <div class="portada">
+        <div class="portada-badge">
+            <i class="fas fa-handshake"></i> Lista de Precios Exclusiva
+        </div>
+        <h1>Catálogo<br><span>Mayorista 2026</span></h1>
+        <p class="sub">Precios exclusivos para distribuidores oficiales de Suplementos DZ.<br>Documento confidencial — no compartir con terceros.</p>
+
+        <div class="portada-stats" id="portadaStats">
+            <div class="pstat"><div class="num" id="totalProductos">—</div><div class="lbl">Productos</div></div>
+            <div class="pstat"><div class="num" id="totalCategorias">—</div><div class="lbl">Categorías</div></div>
+
+        </div>
+
+        <div class="portada-fecha">
+            Generado el <span id="fechaDoc"></span> &nbsp;·&nbsp; Válido por 30 días
+        </div>
+    </div>
+
+    <!-- SECCIONES POR CATEGORÍA -->
+    <div id="seccionesCategoria"></div>
+
+    <!-- FOOTER -->
+    <div class="catalogo-footer">
+        <h3>¿Listo para hacer tu pedido?</h3>
+        <p>Contáctanos directamente y te asesoramos con los mejores productos para tu negocio.</p>
+        <div class="footer-contacto">
+            <div class="footer-item"><i class="fab fa-whatsapp"></i> +57 318 739 9877</div>
+            <div class="footer-item"><i class="fas fa-envelope"></i> zapatamarindanilo@gmail.com</div>
+            <div class="footer-item"><i class="fas fa-globe"></i> Suplementos DZ</div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const CATEGORIAS = [
+    { key: 'proteinas',   emoji: '🦍', nombre: 'Proteínas',   desc: 'Whey, Isolate, Veganas y más' },
+    { key: 'creatinas',   emoji: '💪', nombre: 'Creatinas',   desc: 'Monohidrato, HCL y fórmulas avanzadas' },
+    { key: 'aminoacidos', emoji: '🔋', nombre: 'Aminoácidos', desc: 'BCAA, EAA, Glutamina y recuperación' },
+    { key: 'pre-entreno', emoji: '🚀', nombre: 'Pre-entreno', desc: 'Energía, enfoque y bombeo máximo' },
+    { key: 'vitaminas',   emoji: '🌿', nombre: 'Vitaminas',   desc: 'Multivitamínicos y suplementos base' },
+    { key: 'hormonales',  emoji: '🧬', nombre: 'Hormonales',  desc: 'Testosterona natural y apoyo hormonal' },
+    { key: 'quemadores',  emoji: '🔥', nombre: 'Quemadores',  desc: 'Termogénicos y control de peso' },
+];
+
+function formatPrecio(num) {
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+function cargarCatalogo() {
+    const allProducts = [
+        ...(window.proteinasProducts   || []),
+        ...(window.creatinasProducts   || []),
+        ...(window.aminoacidosProducts || []),
+        ...(window.preEntrenoProducts  || []),
+        ...(window.vitaminasProducts   || []),
+        ...(window.hormonalesProducts  || []),
+        ...(window.quemadoresProducts  || []),
+    ];
+
+    // Fecha
+    document.getElementById('fechaDoc').textContent =
+        new Date().toLocaleDateString('es-CO', { day: '2-digit', month: 'long', year: 'numeric' });
+
+    // Stats portada
+    document.getElementById('totalProductos').textContent = allProducts.length;
+
+    const categoriasConProductos = CATEGORIAS.filter(c =>
+        allProducts.some(p => p.category === c.key)
+    );
+    document.getElementById('totalCategorias').textContent = categoriasConProductos.length;
+
+    // Generar secciones
+    const container = document.getElementById('seccionesCategoria');
+    let html = '';
+
+    categoriasConProductos.forEach(cat => {
+        const prods = allProducts.filter(p => p.category === cat.key);
+        if (prods.length === 0) return;
+
+        html += `
+            <div class="categoria-seccion">
+                <div class="categoria-header">
+                    <span class="categoria-emoji">${cat.emoji}</span>
+                    <div class="categoria-info">
+                        <h2>${cat.nombre}</h2>
+                        <p>${cat.desc}</p>
+                    </div>
+                    <span class="categoria-count">${prods.length} producto${prods.length > 1 ? 's' : ''}</span>
+                </div>
+
+                <div class="productos-grid">
+                    ${prods.map(p => `
+                        <div class="prod-card">
+                            <div class="prod-img-wrap">
+                                <img src="${p.image}" alt="${p.name}"
+                                     onerror="this.parentElement.innerHTML='<div style=\\'font-size:40px;opacity:.2;\\'>📦</div>'">
+                            </div>
+                            <div class="prod-card-body">
+                                <div class="prod-nombre">${p.name}</div>
+                                <div class="prod-desc">${p.description || ''}</div>
+                                <div class="prod-precios">
+                                    <div class="precio-publico">Precio público: $${formatPrecio(p.price)}</div>
+                                    <div class="precio-mayor">$${formatPrecio(p.precioDistribuidor || p.price)}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    });
+
+    if (html === '') {
+        container.innerHTML = `
+            <div style="text-align:center;padding:60px;color:#666;">
+                <i class="fas fa-box-open" style="font-size:48px;margin-bottom:16px;display:block;opacity:.3"></i>
+                <p>No se encontraron productos. Asegúrate de que los archivos de productos están cargados correctamente.</p>
+            </div>
+        `;
+    } else {
+        container.innerHTML = html;
+    }
+}
+
+window.addEventListener('load', cargarCatalogo);
+</script>
+</body>
+</html>

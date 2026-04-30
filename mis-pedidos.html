@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Pedidos - Suplementos DZ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --verde:      #7ed321;
+            --verde-dark: #5fa818;
+            --bg:         #0a0a0a;
+            --bg-card:    #141414;
+            --border:     #252525;
+            --text:       #f0f0f0;
+            --muted:      #666;
+            --error:      #ff4757;
+            --warn:       #ffa502;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        /* HEADER */
+        .header {
+            background: #111;
+            border-bottom: 2px solid var(--verde);
+            padding: 14px 24px;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .logo-link { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .logo-link img { height: 38px; }
+        .logo-text h1 { font-size: 15px; font-weight: 900; color: var(--verde); letter-spacing: 1px; }
+        .logo-text p  { font-size: 11px; color: var(--muted); }
+
+        .header-right { display: flex; align-items: center; gap: 10px; }
+        .btn-back {
+            display: flex; align-items: center; gap: 7px;
+            background: #1c1c1c; border: 1px solid var(--border);
+            color: var(--muted); border-radius: 8px;
+            padding: 8px 14px; font-size: 13px; font-weight: 600;
+            text-decoration: none; transition: color .2s, border-color .2s;
+        }
+        .btn-back:hover { color: var(--verde); border-color: rgba(126,211,33,.4); }
+
+        .user-tag {
+            display: flex; align-items: center; gap: 7px;
+            background: rgba(126,211,33,.08);
+            border: 1px solid rgba(126,211,33,.2);
+            color: var(--verde); border-radius: 8px;
+            padding: 7px 14px; font-size: 12px; font-weight: 700;
+        }
+
+        /* BODY */
+        .page-body { max-width: 780px; margin: 0 auto; padding: 36px 20px 60px; }
+
+        .page-title {
+            display: flex; align-items: center; gap: 14px; margin-bottom: 8px;
+        }
+        .page-title h2 { font-size: 26px; font-weight: 900; }
+        .page-title .icon { font-size: 28px; }
+
+        .page-sub { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+
+        /* STATS */
+        .stats-row { display: flex; gap: 12px; margin-bottom: 28px; flex-wrap: wrap; }
+        .stat-box {
+            flex: 1; min-width: 110px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+        .stat-box .num { font-size: 24px; font-weight: 900; color: var(--verde); }
+        .stat-box .lbl { font-size: 11px; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: .7px; }
+
+        /* FILTROS */
+        .filtros { display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; }
+        .filtro-btn {
+            background: #1c1c1c; border: 1px solid var(--border);
+            color: var(--muted); border-radius: 8px;
+            padding: 7px 16px; font-size: 13px; font-weight: 600;
+            cursor: pointer; font-family: inherit; transition: all .2s;
+        }
+        .filtro-btn.active { background: rgba(126,211,33,.1); border-color: var(--verde); color: var(--verde); }
+
+        /* CONTAINER PEDIDOS */
+        #misPedidosContainer { min-height: 200px; }
+
+        /* ESTADO SIN SESIÓN */
+        .no-session {
+            text-align: center; padding: 80px 20px; color: var(--muted);
+        }
+        .no-session i { font-size: 52px; margin-bottom: 18px; display: block; opacity: .3; }
+        .no-session h3 { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+        .no-session p { font-size: 14px; margin-bottom: 24px; line-height: 1.6; }
+        .btn-login {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: linear-gradient(135deg, var(--verde), var(--verde-dark));
+            color: #000; border: none; border-radius: 10px;
+            padding: 12px 28px; font-size: 14px; font-weight: 800;
+            cursor: pointer; text-decoration: none; font-family: inherit;
+            box-shadow: 0 6px 20px rgba(126,211,33,.3);
+            transition: transform .2s, box-shadow .2s;
+        }
+        .btn-login:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(126,211,33,.4); }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <a class="logo-link" href="index.html">
+        <img src="LOGO.png" alt="Suplementos DZ">
+        <div class="logo-text">
+            <h1>SUPLEMENTOS DZ</h1>
+            <p>Portal Distribuidores</p>
+        </div>
+    </a>
+    <div class="header-right">
+        <span class="user-tag" id="userTag" style="display:none;">
+            <i class="fas fa-user"></i>
+            <span id="userEmail">—</span>
+        </span>
+        <a class="btn-back" href="index.html">
+            <i class="fas fa-arrow-left"></i> Volver a la tienda
+        </a>
+    </div>
+</header>
+
+<div class="page-body">
+
+    <!-- SIN SESIÓN -->
+    <div id="noSession" style="display:none;">
+        <div class="no-session">
+            <i class="fas fa-lock"></i>
+            <h3>Acceso requerido</h3>
+            <p>Debes iniciar sesión como distribuidor para ver tu historial de pedidos.</p>
+            <a class="btn-login" href="login.html">
+                <i class="fas fa-sign-in-alt"></i> Iniciar sesión
+            </a>
+        </div>
+    </div>
+
+    <!-- CON SESIÓN -->
+    <div id="withSession" style="display:none;">
+        <div class="page-title">
+            <span class="icon">📦</span>
+            <h2>Mis Pedidos</h2>
+        </div>
+        <p class="page-sub">Historial completo de tus pedidos como distribuidor.</p>
+
+        <div class="stats-row" id="statsRow">
+            <div class="stat-box"><div class="num" id="statTotal">—</div><div class="lbl">Total pedidos</div></div>
+            <div class="stat-box"><div class="num" id="statPendientes" style="color:var(--warn);">—</div><div class="lbl">Pendientes</div></div>
+            <div class="stat-box"><div class="num" id="statEntregados" style="color:#2ed573;">—</div><div class="lbl">Entregados</div></div>
+            <div class="stat-box"><div class="num" id="statValor">—</div><div class="lbl">Total comprado</div></div>
+        </div>
+
+        <div class="filtros">
+            <button class="filtro-btn active" onclick="filtrar('todos', this)">Todos</button>
+            <button class="filtro-btn" onclick="filtrar('pendiente', this)">⏳ Pendientes</button>
+            <button class="filtro-btn" onclick="filtrar('confirmado', this)">✅ Confirmados</button>
+            <button class="filtro-btn" onclick="filtrar('entregado', this)">📦 Entregados</button>
+        </div>
+
+        <div id="misPedidosContainer"></div>
+    </div>
+</div>
+
+<script>
+    const SUPABASE_URL  = 'https://jixcnomdezbltmdfiaye.supabase.co';
+    const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImppeGNub21kZXpibHRtZGZpYXllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0NDEyOTUsImV4cCI6MjA5MTAxNzI5NX0.k2gA46nbztPHchBOMAi3r8lJeu1dl9wz0tAvM8-jwd0';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+    let todosPedidos = [];
+    let filtroActual = 'todos';
+
+    function formatPrice(n) {
+        return Number(n || 0).toLocaleString('es-CO');
+    }
+
+    function getDistribuidorInfo() {
+        try { return JSON.parse(localStorage.getItem('dz_distribuidor')); } catch { return null; }
+    }
+
+    // ── INIT ────────────────────────────────────────────────────────────────
+    (async () => {
+        const distInfo = getDistribuidorInfo();
+
+        // Verificar sesión activa en Supabase también
+        const { data: { session } } = await sb.auth.getSession();
+
+        if (!distInfo && !session) {
+            document.getElementById('noSession').style.display = 'block';
+            return;
+        }
+
+        const email = (distInfo && distInfo.email) || (session && session.user.email);
+
+        document.getElementById('withSession').style.display = 'block';
+        document.getElementById('userTag').style.display     = 'flex';
+        document.getElementById('userEmail').textContent     = email;
+
+        await cargarPedidos(email);
+    })();
+
+    // ── CARGAR PEDIDOS ───────────────────────────────────────────────────────
+    async function cargarPedidos(email) {
+        const container = document.getElementById('misPedidosContainer');
+        container.innerHTML = '<p style="color:#555;text-align:center;padding:40px 0;"><i class="fas fa-spinner fa-spin"></i> Cargando...</p>';
+
+        try {
+            const { data, error } = await sb
+                .from('pedidos_distribuidores')
+                .select('*')
+                .eq('distribuidor_email', email)
+                .order('created_at', { ascending: false });
+
+            if (error) throw error;
+            todosPedidos = data || [];
+            actualizarStats();
+            renderPedidos();
+        } catch(e) {
+            container.innerHTML = '<p style="color:#ff4757;text-align:center;padding:40px 0;"><i class="fas fa-exclamation-circle"></i> Error al cargar pedidos.</p>';
+            console.error(e);
+        }
+    }
+
+    // ── STATS ────────────────────────────────────────────────────────────────
+    function actualizarStats() {
+        const pendientes  = todosPedidos.filter(p => p.estado === 'pendiente').length;
+        const entregados  = todosPedidos.filter(p => p.estado === 'entregado').length;
+        const totalValor  = todosPedidos.reduce((s, p) => s + (p.total || 0), 0);
+        document.getElementById('statTotal').textContent      = todosPedidos.length;
+        document.getElementById('statPendientes').textContent = pendientes;
+        document.getElementById('statEntregados').textContent = entregados;
+        document.getElementById('statValor').textContent      = '$' + formatPrice(totalValor);
+    }
+
+    // ── FILTRO ───────────────────────────────────────────────────────────────
+    function filtrar(estado, btn) {
+        filtroActual = estado;
+        document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderPedidos();
+    }
+
+    // ── RENDER ───────────────────────────────────────────────────────────────
+    function renderPedidos() {
+        const container = document.getElementById('misPedidosContainer');
+        const lista = filtroActual === 'todos'
+            ? todosPedidos
+            : todosPedidos.filter(p => p.estado === filtroActual);
+
+        if (lista.length === 0) {
+            container.innerHTML = `
+                <div style="text-align:center;padding:60px 20px;color:var(--muted);">
+                    <i class="fas fa-box-open" style="font-size:44px;margin-bottom:16px;display:block;opacity:.25;"></i>
+                    <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px;">Sin pedidos</div>
+                    <div style="font-size:14px;">${filtroActual === 'todos' ? 'Aún no has hecho ningún pedido.' : 'No hay pedidos con este estado.'}</div>
+                </div>`;
+            return;
+        }
+
+        const estadoColor = { pendiente:'#ffa502', confirmado:'#7ed321', entregado:'#2ed573', cancelado:'#ff4757' };
+        const estadoLabel = { pendiente:'⏳ Pendiente', confirmado:'✅ Confirmado', entregado:'📦 Entregado', cancelado:'❌ Cancelado' };
+
+        container.innerHTML = lista.map(p => {
+            const fecha = new Date(p.created_at).toLocaleString('es-CO', {
+                dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Bogota'
+            });
+            const color = estadoColor[p.estado] || '#888';
+            const label = estadoLabel[p.estado]  || p.estado;
+            const items = (p.items || []).map(i => `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1e1e1e;font-size:13px;">
+                    <span style="color:#ccc;">
+                        ${i.nombre}
+                        ${i.sabor ? `<em style="color:#555;"> (${i.sabor})</em>` : ''}
+                        <span style="color:#555;"> ×${i.cantidad}</span>
+                    </span>
+                    <span style="color:#7ed321;font-weight:700;white-space:nowrap;margin-left:12px;">$${formatPrice(i.subtotal)}</span>
+                </div>`).join('');
+
+            return `
+            <div style="background:#141414;border:1px solid #252525;border-left:4px solid ${color};border-radius:14px;padding:20px 22px;margin-bottom:14px;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+                    <div>
+                        <div style="font-size:11px;color:#444;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;">Fecha</div>
+                        <div style="font-size:13px;color:#888;">${fecha}</div>
+                    </div>
+                    <span style="background:${color}22;border:1px solid ${color}55;color:${color};border-radius:6px;padding:5px 14px;font-size:12px;font-weight:700;">${label}</span>
+                </div>
+                <div style="margin-bottom:14px;">${items}</div>
+                <div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;padding-top:12px;border-top:1px solid #1e1e1e;">
+                    <span style="font-size:13px;color:#555;">Total del pedido</span>
+                    <span style="font-size:22px;font-weight:900;color:#7ed321;">$${formatPrice(p.total)}</span>
+                </div>
+                ${p.notas ? `<div style="margin-top:12px;padding:10px 14px;background:#1a1a1a;border-radius:8px;font-size:12px;color:#666;line-height:1.5;">${p.notas}</div>` : ''}
+            </div>`;
+        }).join('');
+    }
+</script>
+</body>
+</html>

@@ -3,24 +3,279 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Suplementos Colombia - Tu Mejor Opción en Suplementos</title>
+    <title>Suplementos DZ - Tu Mejor Opción en Suplementos Deportivos</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- FIX MÓVIL - carga DESPUÉS de styles.css para sobreescribirlo -->
+    <style>
+        @media (max-width: 768px) {
+            /* Forzar ícono de usuario visible en móvil */
+            .header-icons .account-menu-wrap,
+            .account-menu-wrap {
+                display: flex !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                position: relative !important;
+            }
+
+            /* Tarjetas de producto compactas en vertical */
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 8px !important;
+            }
+
+            .product-card {
+                padding: 6px !important;
+            }
+
+            .product-card img {
+                height: 120px !important;
+                object-fit: contain !important;
+            }
+
+            .product-card h3 {
+                font-size: 0.72rem !important;
+                line-height: 1.3 !important;
+                margin: 4px 0 !important;
+            }
+
+            .product-card .price {
+                font-size: 0.95rem !important;
+                margin: 3px 0 !important;
+            }
+
+            .product-card .add-to-cart {
+                font-size: 0.65rem !important;
+                padding: 5px 2px !important;
+            }
+        }
+    </style>
+    <!-- Archivos de productos (fallback local) -->
     <script src="products/proteinas.js" defer></script>
     <script src="products/creatinas.js" defer></script>
     <script src="products/aminoacidos.js" defer></script>
     <script src="products/pre-entreno.js" defer></script>
     <script src="products/vitaminas.js" defer></script>
-    <script src="products/accesorios.js" defer></script>
     <script src="products/hormonales.js" defer></script>
+    <script src="products/quemadores.js" defer></script>
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- App principal -->
     <script src="features.js" defer></script>
+
+    <!-- =====================================================
+         ESTILOS BOTÓN ASESORÍA WHATSAPP
+         Puedes mover este bloque a tu archivo styles.css
+    ====================================================== -->
+    <style>
+        /* ---- Botón flotante WhatsApp ---- */
+        .whatsapp-advisor-btn {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #25d366 0%, #1da851 100%);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 56px;
+            height: 56px;
+            cursor: pointer;
+            box-shadow: 0 6px 24px rgba(37, 211, 102, 0.45), 0 2px 8px rgba(0,0,0,0.25);
+            text-decoration: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            animation: whatsapp-pulse 2.5s ease-in-out infinite;
+        }
+
+        .whatsapp-advisor-btn i {
+            font-size: 24px;
+            flex-shrink: 0;
+            transition: transform 0.2s ease;
+        }
+
+        .whatsapp-advisor-btn .btn-label {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .whatsapp-advisor-btn .btn-label span:first-child {
+            font-size: 11px;
+            font-weight: 500;
+            opacity: 0.88;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .whatsapp-advisor-btn .btn-label span:last-child {
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .whatsapp-advisor-btn:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 12px 32px rgba(37, 211, 102, 0.55), 0 4px 12px rgba(0,0,0,0.3);
+            animation: none;
+        }
+
+        .whatsapp-advisor-btn:hover i {
+            transform: rotate(-10deg) scale(1.15);
+        }
+
+        .whatsapp-advisor-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* Burbuja de notificación */
+        .whatsapp-advisor-btn .notif-dot {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 10px;
+            height: 10px;
+            background: #ff4757;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            animation: notif-blink 1.8s ease-in-out infinite;
+        }
+
+        /* Animación pulso */
+        @keyframes whatsapp-pulse {
+            0%, 100% { box-shadow: 0 6px 24px rgba(37,211,102,0.45), 0 2px 8px rgba(0,0,0,0.25); }
+            50%       { box-shadow: 0 6px 32px rgba(37,211,102,0.75), 0 2px 8px rgba(0,0,0,0.25); }
+        }
+
+        @keyframes notif-blink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50%       { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        /* Tooltip al hacer hover (solo desktop) */
+        .whatsapp-advisor-tooltip {
+            display: none !important;
+            position: fixed;
+            bottom: 90px;
+            right: 28px;
+            z-index: 9998;
+            background: #2a2a2a;
+            color: #fff;
+            border: 1px solid rgba(37,211,102,0.35);
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 13px;
+            max-width: 220px;
+            line-height: 1.5;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            transform: translateY(6px);
+        }
+
+        .whatsapp-advisor-tooltip::after {
+            content: '';
+            position: absolute;
+            bottom: -7px;
+            right: 32px;
+            width: 12px;
+            height: 12px;
+            background: #2a2a2a;
+            border-right: 1px solid rgba(37,211,102,0.35);
+            border-bottom: 1px solid rgba(37,211,102,0.35);
+            transform: rotate(45deg);
+        }
+
+        .whatsapp-advisor-btn:hover ~ .whatsapp-advisor-tooltip,
+        .whatsapp-advisor-tooltip:hover {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        /* Responsive: en móvil solo mostrar ícono */
+        @media (max-width: 480px) {
+            .whatsapp-advisor-btn {
+                padding: 11px;
+                border-radius: 50%;
+                bottom: 18px;
+                right: 18px;
+            }
+            .whatsapp-advisor-btn i {
+                font-size: 20px;
+            }
+            .whatsapp-advisor-btn .btn-label {
+                display: none;
+            }
+            .whatsapp-advisor-btn .notif-dot {
+                width: 10px;
+                height: 10px;
+                top: -2px;
+                right: -2px;
+                border: 2px solid #fff;
+                background: #ff4757;
+                border-radius: 50%;
+                position: absolute;
+                animation: notif-blink 1.8s ease-in-out infinite;
+            }
+            .whatsapp-advisor-tooltip {
+                display: none;
+            }
+            .whatsapp-mobile-label {
+            display: none !important;
+                display: block !important;
+                bottom: 22px;
+                right: 62px;
+            }
+        }
+
+        /* Etiqueta móvil — oculta en desktop */
+        .whatsapp-mobile-label {
+            display: none;
+            position: fixed;
+            bottom: 22px;
+            right: 62px;
+            z-index: 9998;
+            background: #2a2a2a;
+            color: #fff;
+            border: 1px solid rgba(37,211,102,0.4);
+            border-radius: 7px;
+            padding: 5px 9px;
+            font-size: 10px;
+            font-weight: 600;
+            line-height: 1.4;
+            max-width: 130px;
+            text-align: right;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+            pointer-events: none;
+        }
+
+        .whatsapp-mobile-label::after {
+            content: '';
+            position: absolute;
+            right: -7px;
+            top: 50%;
+            transform: translateY(-50%) rotate(45deg);
+            width: 12px;
+            height: 12px;
+            background: #2a2a2a;
+            border-right: 1px solid rgba(37,211,102,0.4);
+            border-top: 1px solid rgba(37,211,102,0.4);
+        }
+    </style>
+    <!-- =====================================================
+         FIN ESTILOS BOTÓN ASESORÍA
+    ====================================================== -->
 </head>
 <body>
     <header class="header">
         <div class="top-bar">
             <div class="container">
                 <div class="logo">
-                    <img src="LOGO.png" alt="Logo" class="logo-icon">
+                    <img src="LOGO.png" alt="Logo" class="logo-icon" id="logoAdmin" style="cursor:pointer;">
                     <div class="logo-text">
                         <h1>SUPLEMENTOS DZ</h1>
                         <p class="logo-tagline">Tu mejor opción en suplementos</p>
@@ -31,6 +286,122 @@
                     <button><i class="fas fa-search"></i></button>
                 </div>
                 <div class="header-icons">
+
+                    <!-- Ícono de cuenta / login distribuidor -->
+                    <div class="account-menu-wrap">
+                        <button class="account-btn" id="accountBtn" aria-label="Mi cuenta">
+                            <i class="fas fa-user-circle"></i>
+                        </button>
+                        <div class="account-dropdown" id="accountDropdown">
+                            <div class="account-dropdown-header">
+                                <i class="fas fa-lock"></i> Zona Distribuidores
+                            </div>
+                            <a href="login.html" class="account-dropdown-item">
+                                <i class="fas fa-sign-in-alt"></i> Iniciar sesión
+                            </a>
+                            <div class="account-dropdown-divider"></div>
+                            <p class="account-dropdown-note">
+                                ¿Quieres ser distribuidor?<br>
+                                <a href="https://wa.me/573187399877?text=Hola%21%20Quiero%20ser%20distribuidor%20de%20Suplementos%20DZ%20%F0%9F%92%AA%20%C2%BFMe%20pueden%20dar%20m%C3%A1s%20informaci%C3%B3n%3F" target="_blank">Escríbenos por WhatsApp</a>
+                            </p>
+                        </div>
+                    </div>
+
+                    <style>
+                        .account-menu-wrap { position: relative; }
+
+                        .account-btn {
+                            background: none;
+                            border: none;
+                            cursor: pointer;
+                            font-size: 26px;
+                            color: #ccc;
+                            padding: 4px 8px;
+                            transition: color 0.2s;
+                            display: flex;
+                            align-items: center;
+                        }
+
+                        .account-btn:hover { color: #7ed321; }
+
+                        .account-dropdown {
+                            display: none;
+                            position: absolute;
+                            top: calc(100% + 12px);
+                            right: 0;
+                            background: #1a1a1a;
+                            border: 1px solid #2a2a2a;
+                            border-radius: 14px;
+                            min-width: 260px;
+                            max-width: 300px;
+                            max-height: 80vh;
+                            overflow-y: auto;
+                            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+                            z-index: 9999;
+                            animation: dropIn 0.2s ease;
+                        }
+
+                        .account-dropdown.open { display: block; }
+
+                        @keyframes dropIn {
+                            from { opacity: 0; transform: translateY(-8px); }
+                            to   { opacity: 1; transform: translateY(0); }
+                        }
+
+                        .account-dropdown-header {
+                            padding: 12px 16px;
+                            font-size: 11px;
+                            font-weight: 700;
+                            text-transform: uppercase;
+                            letter-spacing: 1px;
+                            color: #7ed321;
+                            border-bottom: 1px solid #2a2a2a;
+                            display: flex;
+                            align-items: center;
+                            gap: 8px;
+                        }
+
+                        .account-dropdown-item {
+                            display: flex;
+                            align-items: center;
+                            gap: 10px;
+                            padding: 13px 16px;
+                            color: #f0f0f0;
+                            text-decoration: none;
+                            font-size: 14px;
+                            font-weight: 600;
+                            transition: background 0.15s;
+                        }
+
+                        .account-dropdown-item:hover {
+                            background: rgba(126,211,33,0.1);
+                            color: #7ed321;
+                        }
+
+                        .account-dropdown-divider {
+                            height: 1px;
+                            background: #2a2a2a;
+                            margin: 0 12px;
+                        }
+
+                        .account-dropdown-note {
+                            padding: 12px 16px;
+                            font-size: 12px;
+                            color: #777;
+                            line-height: 1.6;
+                        }
+
+                        .account-dropdown-note a {
+                            color: #7ed321;
+                            text-decoration: none;
+                            font-weight: 600;
+                        }
+
+                        .account-dropdown-note a:hover { text-decoration: underline; }
+                    </style>
+
+
+
                     <a href="#" class="icon-link cart" id="cartButton">
                         <i class="fas fa-shopping-cart"></i>
                         <span class="cart-count">0</span>
@@ -116,31 +487,85 @@
         </div>
         <nav class="main-nav">
             <div class="container">
-                <ul class="nav-links">
-                    <li><a href="#" class="active" data-category="todos">Inicio</a></li>
-                    <li class="dropdown">
-                        <a href="#">Productos <i class="fas fa-chevron-down"></i></a>
-                        <div class="dropdown-content">
-                            <a href="#" data-category="proteinas">Proteínas</a>
-                            <a href="#" data-category="creatinas">Creatinas</a>
-                            <a href="#" data-category="aminoacidos">Aminoácidos</a>
-                            <a href="#" data-category="pre-entreno">Pre-entreno</a>
-                            <a href="#" data-category="vitaminas">Vitaminas</a>
-                            <a href="#" data-category="accesorios">Accesorios</a>
-                            <a href="#" data-category="hormonales">Hormonales</a>
-                        </div>
-                    </li>
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="#" class="active" data-category="todos">🏠 Inicio</a></li>
+                    <li><a href="#" data-category="ofertas" id="navOfertas">⚡ Ofertas</a></li>
+                    <li><a href="#" data-category="proteinas">🦍 Proteínas</a></li>
+                    <li><a href="#" data-category="creatinas">💪🏻 Creatinas</a></li>
+                    <li><a href="#" data-category="aminoacidos">🔋 Aminoácidos</a></li>
+                    <li><a href="#" data-category="pre-entreno">🚀 Pre-entreno</a></li>
+                    <li><a href="#" data-category="vitaminas">🌿 Vitaminas</a></li>
+                    <li><a href="#" data-category="hormonales">🧬 Hormonales</a></li>
+                    <li><a href="#" data-category="quemadores">🔥 Quemadores</a></li>
                 </ul>
             </div>
         </nav>
     </header>
 
     <main>
+        <!-- BANNER OFERTAS SEMANALES -->
+        <div id="ofertasBanner" style="display:none;">
+          <div style="background:#18181b;padding:32px 0 24px;margin-bottom:0;">
+            <div class="container" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;">
+              <div>
+                <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:#ef4444;border-radius:20px;padding:4px 14px;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;">
+                  ⚡ EXCLUSIVO
+                </div>
+                <h2 style="font-size:clamp(22px,4vw,36px);font-weight:900;color:#ffffff;margin-bottom:6px;line-height:1.1;">Ofertas de la Semana</h2>
+                <p style="color:#a1a1aa;font-size:14px;">Precios especiales por tiempo limitado. ¡No te los pierdas!</p>
+              </div>
+              <div style="text-align:center;">
+                <div style="font-size:11px;color:#71717a;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;font-weight:600;">TERMINA EN</div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <div id="cdDias" style="background:#27272a;border:1px solid #3f3f46;border-radius:8px;padding:10px 14px;text-align:center;min-width:60px;">
+                    <div style="font-family:monospace;font-size:28px;font-weight:900;color:#ffffff;line-height:1;" id="cdDiasNum">00</div>
+                    <div style="font-size:9px;color:#71717a;text-transform:uppercase;letter-spacing:1px;margin-top:2px;">DÍAS</div>
+                  </div>
+                  <span style="color:#52525b;font-size:24px;font-weight:700;line-height:1;">:</span>
+                  <div style="background:#27272a;border:1px solid #3f3f46;border-radius:8px;padding:10px 14px;text-align:center;min-width:60px;">
+                    <div style="font-family:monospace;font-size:28px;font-weight:900;color:#ffffff;line-height:1;" id="cdHrsNum">00</div>
+                    <div style="font-size:9px;color:#71717a;text-transform:uppercase;letter-spacing:1px;margin-top:2px;">HRS</div>
+                  </div>
+                  <span style="color:#52525b;font-size:24px;font-weight:700;line-height:1;">:</span>
+                  <div style="background:#27272a;border:1px solid #3f3f46;border-radius:8px;padding:10px 14px;text-align:center;min-width:60px;">
+                    <div style="font-family:monospace;font-size:28px;font-weight:900;color:#ffffff;line-height:1;" id="cdMinNum">00</div>
+                    <div style="font-size:9px;color:#71717a;text-transform:uppercase;letter-spacing:1px;margin-top:2px;">MIN</div>
+                  </div>
+                  <span style="color:#52525b;font-size:24px;font-weight:700;line-height:1;">:</span>
+                  <div style="background:#27272a;border:1px solid #3f3f46;border-radius:8px;padding:10px 14px;text-align:center;min-width:60px;">
+                    <div style="font-family:monospace;font-size:28px;font-weight:900;color:#ffffff;line-height:1;" id="cdSecNum">00</div>
+                    <div style="font-size:9px;color:#71717a;text-transform:uppercase;letter-spacing:1px;margin-top:2px;">SEG</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="height:1px;background:linear-gradient(90deg,transparent,#3f3f46,transparent);margin-top:24px;"></div>
+          </div>
+          <!-- Sección de productos en oferta -->
+          <div style="background:#f5f5f7;padding:28px 0 8px;">
+            <div class="container">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+                <span style="font-size:24px;">⚡</span>
+                <div>
+                  <h3 style="font-size:20px;font-weight:800;color:#18181b;">Ofertas de la Semana</h3>
+                  <p style="font-size:13px;color:#71717a;margin-top:2px;">Precios especiales por tiempo limitado</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <section class="products-section">
             <div class="container">
                 <h1>Productos</h1>
-                <p class="products-count">¡Más de 130 productos disponibles!</p>
-                
+                <p class="products-count">¡Más de 50 productos disponibles!</p>
+
+                <!-- ── BARRA DE FILTROS ─────────────────────────── -->
+                <!-- ── FIN FILTROS ──────────────────────────────── -->
+
                 <div class="product-grid" id="productGrid">
                     <!-- Los productos se cargarán dinámicamente aquí -->
                 </div>
@@ -152,26 +577,530 @@
         <div class="container">
             <div class="footer-content">
                 <div class="footer-section">
-                    <h3>Suplementos Colombia</h3>
-                    <p>Tu mejor opción en suplementos deportivos</p>
+                    <h3><span style="color: #7ed321;">Suplementos DZ</span></h3>
+                    <p>Nutrición con pasión, para tu mejor versión.</p>
                 </div>
-                <div class="footer-section">
-                    <h3>Síguenos</h3>
-                    <div class="social-links">
-                        <a href="#"><i class="fab fa-facebook"></i></a>
-                        <a href="#"><i class="fab fa-instagram"></i></a>
-                        <a href="#"><i class="fab fa-whatsapp"></i></a>
-                    </div>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <p>&copy; 2025 Suplementos Colombia. Todos los derechos reservados.</p>
             </div>
         </div>
     </footer>
+
     <!-- Image Lightbox -->
     <div class="image-lightbox" id="imageLightbox" style="display: none;">
         <img id="lightboxImage" src="" alt="Imagen ampliada">
     </div>
+
+    <!-- =====================================================
+         BOTÓN FLOTANTE DE ASESORÍA POR WHATSAPP
+         Número: +57 318 739 9877
+    ====================================================== -->
+    <a  class="whatsapp-advisor-btn"
+        href="https://wa.me/573187399877?text=Hola%21%20Estoy%20viendo%20sus%20productos%20en%20la%20p%C3%A1gina%20y%20quisiera%20recibir%20asesor%C3%ADa%20personalizada%20antes%20de%20hacer%20mi%20pedido.%20%C2%BFMe%20pueden%20ayudar%3F"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Solicitar asesoría por WhatsApp">
+        <i class="fab fa-whatsapp" style="font-size:26px;"></i>
+    </a>
+    <!-- =====================================================
+         FIN BOTÓN ASESORÍA WHATSAPP
+    ====================================================== -->
+
+    <script>
+        // Dropdown cuenta/login
+        const accountBtn = document.getElementById('accountBtn');
+        const accountDropdown = document.getElementById('accountDropdown');
+        if (accountBtn && accountDropdown) {
+            accountBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                accountDropdown.classList.toggle('open');
+            });
+            document.addEventListener('click', () => {
+                accountDropdown.classList.remove('open');
+            });
+            accountDropdown.addEventListener('click', (e) => e.stopPropagation());
+        }
+    </script>
+
+
+    <!-- Acceso oculto admin: doble clic en escritorio, doble toque en móvil -->
+    <script>
+    (function() {
+        var logo = document.getElementById('logoAdmin');
+        if (!logo) return;
+        logo.addEventListener('dblclick', function() { window.location.href = 'admin.html'; });
+        var lastTap = 0;
+        logo.addEventListener('touchend', function(e) {
+            var now = Date.now();
+            if (now - lastTap < 350) { e.preventDefault(); window.location.href = 'admin.html'; }
+            lastTap = now;
+        });
+    })();
+    </script>
+
+    <!-- SISTEMA DE OFERTAS SEMANALES -->
+    <script>
+    (function(){
+        var INVENTARIO_URL = 'https://raspy-mud-a1b5.zapatamarindanilo.workers.dev';
+
+        function loadWeeklyOffers(){
+            fetch(INVENTARIO_URL+'/api/ofertas')
+            .then(function(r){ return r.json(); })
+            .then(function(data){
+                var products = Array.isArray(data) ? data : (data.products || []);
+                var endDate  = Array.isArray(data) ? null : data.endDate;
+                window._ofertasMap = {};
+                products.forEach(function(o){ window._ofertasMap[o.id] = o; });
+                var banner = document.getElementById('ofertasBanner');
+                if(products.length > 0){
+                    if(banner) banner.style.display = 'block';
+                    if(endDate && typeof startCountdown === 'function') startCountdown(endDate);
+                } else {
+                    if(banner) banner.style.display = 'none';
+                }
+                if(typeof updateOfertasNav === 'function') updateOfertasNav();
+                if(typeof displayProducts  === 'function') displayProducts('todos');
+            })
+            .catch(function(){
+                window._ofertasMap = {};
+                var banner = document.getElementById('ofertasBanner');
+                if(banner) banner.style.display = 'none';
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', loadWeeklyOffers);
+    })();
+    </script>
+
+    <!-- BARRA NAVEGACIÓN INFERIOR — SOLO MÓVIL -->
+    <!-- BARRA NAVEGACIÓN INFERIOR -->
+    <nav class="bottom-nav" id="bottomNavBar">
+        <button class="bottom-nav-item active" id="btnNavTienda">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            Tienda
+        </button>
+        <button class="bottom-nav-item" id="btnNavOfertas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+            Ofertas
+        </button>
+        <button class="bottom-nav-item" id="btnNavBuscar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            Buscar
+        </button>
+        <button class="bottom-nav-item" id="btnNavCesta">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="9" cy="21" r="1"/>
+                <circle cx="20" cy="21" r="1"/>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+            </svg>
+            Cesta
+        </button>
+    </nav>
+
+    <script>
+    (function() {
+        function setActive(id) {
+            document.querySelectorAll('.bottom-nav-item')
+                .forEach(function(b) { b.classList.remove('active'); });
+            var el = document.getElementById(id);
+            if (el) el.classList.add('active');
+        }
+
+        // TIENDA
+        document.getElementById('btnNavTienda').addEventListener('click', function() {
+            setActive('btnNavTienda');
+            if (typeof displayProducts === 'function') displayProducts('todos');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // OFERTAS
+        document.getElementById('btnNavOfertas').addEventListener('click', function() {
+            setActive('btnNavOfertas');
+            var navOfertas = document.getElementById('navOfertas');
+            if (navOfertas) {
+                navOfertas.click();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (typeof displayProducts === 'function') {
+                displayProducts('ofertas');
+            }
+        });
+
+        // BUSCAR — mostrar barra de búsqueda y activar teclado
+        document.getElementById('btnNavBuscar').addEventListener('click', function() {
+            setActive('btnNavBuscar');
+
+            // 1. Mostrar la search-bar si está oculta en móvil
+            var searchBar = document.querySelector('.search-bar');
+            if (searchBar) {
+                searchBar.style.display    = 'flex';
+                searchBar.style.visibility = 'visible';
+                searchBar.style.opacity    = '1';
+                searchBar.style.maxHeight  = '60px';
+            }
+
+            // 2. Enfocar el input
+            var inp = document.querySelector('.search-bar input');
+            if (!inp) inp = document.querySelector('input[type="text"], input[type="search"]');
+
+            if (inp) {
+                // Scroll hasta el input
+                inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                // iOS requiere el foco dentro de un evento de usuario directo
+                // Hacemos el focus directamente y también con setTimeout como fallback
+                try { inp.focus(); } catch(e) {}
+                setTimeout(function() {
+                    try {
+                        inp.focus();
+                        inp.click();     // activa teclado en iOS Safari
+                        inp.select();
+                    } catch(e) {}
+                }, 300);
+            }
+        });
+
+        // CESTA
+        document.getElementById('btnNavCesta').addEventListener('click', function() {
+            setActive('btnNavCesta');
+            var sidebar = document.getElementById('cartSidebar');
+            var overlay = document.getElementById('overlay');
+            if (sidebar) {
+                sidebar.classList.add('active');
+                if (overlay) overlay.classList.add('active');
+            } else {
+                var btn = document.querySelector('#cartBtn, .cart-btn, .cart-icon');
+                if (btn) btn.click();
+            }
+        });
+    })();
+    </script>
+
+    <!-- ═══════════════════════════════════════
+         MODAL DE BÚSQUEDA
+         ═══════════════════════════════════════ -->
+    <div id="searchModal" style="
+        display:none;
+        position:fixed;inset:0;
+        background:rgba(0,0,0,0.75);
+        backdrop-filter:blur(4px);
+        -webkit-backdrop-filter:blur(4px);
+        z-index:9000;
+        align-items:center;
+        justify-content:center;
+        padding:16px;
+    ">
+        <div style="
+            background:#1a1a1a;
+            border-radius:16px;
+            width:100%;
+            max-width:500px;
+            box-shadow:0 20px 60px rgba(0,0,0,0.6);
+            overflow:hidden;
+            animation:searchModalIn .2s ease;
+        ">
+            <!-- Header -->
+            <div style="
+                display:flex;align-items:center;
+                justify-content:space-between;
+                padding:18px 20px 14px;
+                border-bottom:1px solid #2a2a2a;
+            ">
+                <span style="font-size:1.05rem;font-weight:700;color:#ffffff;font-family:inherit;">
+                    Búsqueda
+                </span>
+                <button id="closeSearchModal" style="
+                    background:none;border:none;cursor:pointer;
+                    font-size:20px;color:#888888;
+                    width:32px;height:32px;
+                    display:flex;align-items:center;justify-content:center;
+                    border-radius:6px;transition:background .15s;
+                " onmouseover="this.style.background='#f4f4f5'"
+                   onmouseout="this.style.background='none'">✕</button>
+            </div>
+
+            <!-- Input -->
+            <div style="padding:14px 20px;">
+                <div style="
+                    display:flex;align-items:center;gap:10px;
+                    border:1.5px solid #333333;
+                    border-radius:10px;
+                    padding:10px 14px;
+                    background:#0d0d0d;
+                    transition:border-color .15s;
+                " id="searchInputWrap">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                         stroke="#a1a1aa" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input
+                        id="searchModalInput"
+                        type="text"
+                        placeholder="¡Busca más de 130 productos!"
+                        autocomplete="off"
+                        autocorrect="off"
+                        spellcheck="false"
+                        style="
+                            border:none;background:transparent;
+                            outline:none;width:100%;
+                            font-size:.95rem;font-family:inherit;
+                            color:#ffffff;
+                        "
+                    >
+                    <button id="clearSearchModal" style="
+                        display:none;background:none;border:none;
+                        cursor:pointer;color:#a1a1aa;font-size:18px;
+                        line-height:1;padding:0;
+                    ">✕</button>
+                </div>
+            </div>
+
+            <!-- Resultados -->
+            <div id="searchModalResults" style="
+                max-height:55vh;
+                overflow-y:auto;
+                padding:0 20px 16px;
+            ">
+                <div id="searchModalEmpty" style="
+                    text-align:center;padding:30px 0;
+                    color:#999999;font-size:.88rem;
+                ">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none"
+                         stroke="#555555" stroke-width="1.5" style="margin:0 auto 10px;display:block;">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    Escribe para buscar productos
+                </div>
+                <div id="searchModalList" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+    @keyframes searchModalIn {
+        from { opacity:0; transform:translateY(-12px); }
+        to   { opacity:1; transform:translateY(0); }
+    }
+    #searchModal.open { display:flex !important; }
+    #searchInputWrap:focus-within {
+        border-color: #7ed321;
+        background: #0d0d0d;
+    }
+    #searchModalInput::placeholder { color: #555555; }
+    .search-result-item {
+        display:flex;align-items:center;gap:12px;
+        padding:10px 0;
+        border-bottom:1px solid #333333;
+        cursor:pointer;
+        transition:background .12s;
+        border-radius:8px;
+        padding-left:8px;
+        padding-right:8px;
+    }
+    .search-result-item:last-child { border-bottom:none; }
+    .search-result-item:hover { background:#2a2a2a; }
+    .search-result-img {
+        width:48px;height:48px;
+        object-fit:contain;
+        border-radius:8px;
+        background:#f4f4f5;
+        flex-shrink:0;
+    }
+    .search-result-name {
+        font-size:.85rem;font-weight:600;
+        color:#ffffff;line-height:1.3;flex:1;
+    }
+    .search-result-price {
+        font-size:.9rem;font-weight:700;
+        color:#ffffff;white-space:nowrap;
+    }
+    </style>
+
+    <script>
+    // ══════════════════════════════════════════════
+    // MODAL DE BÚSQUEDA
+    // ══════════════════════════════════════════════
+    (function() {
+        var modal      = document.getElementById('searchModal');
+        var inp        = document.getElementById('searchModalInput');
+        var clearBtn   = document.getElementById('clearSearchModal');
+        var closeBtn   = document.getElementById('closeSearchModal');
+        var listEl     = document.getElementById('searchModalList');
+        var emptyEl    = document.getElementById('searchModalEmpty');
+        var searchTimer;
+
+        function openSearchModal() {
+            modal.classList.add('open');
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            // Foco con doble timeout para iOS
+            setTimeout(function() {
+                inp.focus();
+                inp.click();
+            }, 100);
+        }
+
+        function closeSearchModal() {
+            modal.classList.remove('open');
+            modal.style.display = 'none';
+            document.body.style.overflow = '';
+            inp.value = '';
+            clearBtn.style.display = 'none';
+            listEl.style.display = 'none';
+            listEl.innerHTML = '';
+            emptyEl.style.display = 'block';
+            emptyEl.innerHTML = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#555555" stroke-width="1.5" style="margin:0 auto 10px;display:block;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Escribe para buscar productos';
+        }
+
+        // Abrir desde la lupa del header
+        var headerSearchBtn = document.querySelector('.search-bar button');
+        if (headerSearchBtn) {
+            headerSearchBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                openSearchModal();
+            });
+        }
+
+        // Abrir desde la barra inferior (sobreescribir el listener anterior)
+        var btnNavBuscar = document.getElementById('btnNavBuscar');
+        if (btnNavBuscar) {
+            // Clonar para remover listeners anteriores
+            var newBtn = btnNavBuscar.cloneNode(true);
+            btnNavBuscar.parentNode.replaceChild(newBtn, btnNavBuscar);
+            newBtn.addEventListener('click', function() {
+                document.querySelectorAll('.bottom-nav-item').forEach(function(b) {
+                    b.classList.remove('active');
+                });
+                newBtn.classList.add('active');
+                openSearchModal();
+            });
+        }
+
+        // También al hacer clic en el input del header
+        var headerInput = document.querySelector('.search-bar input');
+        if (headerInput) {
+            headerInput.addEventListener('focus', function() {
+                openSearchModal();
+                headerInput.blur();
+            });
+        }
+
+        // Cerrar con X
+        closeBtn.addEventListener('click', closeSearchModal);
+
+        // Cerrar al hacer clic en el overlay
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) closeSearchModal();
+        });
+
+        // Cerrar con Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeSearchModal();
+        });
+
+        // Botón limpiar input
+        clearBtn.addEventListener('click', function() {
+            inp.value = '';
+            clearBtn.style.display = 'none';
+            listEl.style.display = 'none';
+            listEl.innerHTML = '';
+            emptyEl.style.display = 'block';
+            emptyEl.textContent = 'Escribe para buscar productos';
+            inp.focus();
+        });
+
+        // Búsqueda en tiempo real
+        inp.addEventListener('input', function() {
+            var term = inp.value.trim();
+            clearBtn.style.display = term ? 'block' : 'none';
+            clearTimeout(searchTimer);
+
+            if (!term) {
+                listEl.style.display = 'none';
+                listEl.innerHTML = '';
+                emptyEl.style.display = 'block';
+                emptyEl.textContent = 'Escribe para buscar productos';
+                return;
+            }
+
+            searchTimer = setTimeout(function() {
+                // Usar searchProducts si está disponible, si no buscar en productos globales
+                var results = [];
+                if (typeof searchProducts === 'function') {
+                    searchProducts(term).then(function(r) {
+                        renderResults(r, term);
+                    });
+                } else if (typeof products !== 'undefined') {
+                    var tl = term.toLowerCase();
+                    results = products.filter(function(p) {
+                        return p.name.toLowerCase().includes(tl);
+                    });
+                    renderResults(results, term);
+                } else if (typeof allProducts !== 'undefined') {
+                    var tl2 = term.toLowerCase();
+                    results = allProducts.filter(function(p) {
+                        return p.name.toLowerCase().includes(tl2);
+                    });
+                    renderResults(results, term);
+                }
+            }, 250);
+        });
+
+        function renderResults(results, term) {
+            if (!results || results.length === 0) {
+                listEl.style.display = 'none';
+                listEl.innerHTML = '';
+                emptyEl.style.display = 'block';
+                emptyEl.innerHTML = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#555555" stroke-width="1.5" style="margin:0 auto 10px;display:block;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Sin resultados para "<strong>' + term + '</strong>"';
+                return;
+            }
+
+            emptyEl.style.display = 'none';
+            listEl.style.display = 'block';
+
+            listEl.innerHTML = results.slice(0, 12).map(function(p) {
+                var price = typeof getPrice === 'function'
+                    ? getPrice(p.price, p)
+                    : (p.price || 0);
+                var fmt = typeof formatPrice === 'function'
+                    ? formatPrice(price)
+                    : price.toLocaleString('es-CO');
+                var img = p.image || '';
+                return '<div class="search-result-item" data-pid="' + p.id + '">'
+                    + (img ? '<img class="search-result-img" src="' + img + '" alt="' + p.name + '" onerror="this.style.display=\'none\'">' : '')
+                    + '<span class="search-result-name">' + p.name + '</span>'
+                    + '<span class="search-result-price">$' + fmt + '</span>'
+                    + '</div>';
+            }).join('');
+
+            // Al clic en resultado: abrir modal del producto o filtrar
+            listEl.querySelectorAll('.search-result-item').forEach(function(item) {
+                item.addEventListener('click', function() {
+                    var pid = item.dataset.pid;
+                    closeSearchModal();
+                    // Intentar abrir el modal del producto
+                    var card = document.querySelector('[data-product-id="' + pid + '"]');
+                    if (card) {
+                        card.click();
+                    } else if (typeof displayProducts === 'function') {
+                        displayProducts('todos');
+                        setTimeout(function() {
+                            var c2 = document.querySelector('[data-product-id="' + pid + '"]');
+                            if (c2) c2.click();
+                        }, 400);
+                    }
+                });
+            });
+        }
+    })();
+    </script>
+
 </body>
 </html>

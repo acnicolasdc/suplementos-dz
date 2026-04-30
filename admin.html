@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin - Suplementos DZ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --verde:   #7ed321;
+            --vdark:   #5fa818;
+            --bg:      #0a0a0a;
+            --card:    #141414;
+            --input:   #1c1c1c;
+            --border:  #252525;
+            --text:    #f0f0f0;
+            --muted:   #666;
+            --error:   #ff4757;
+            --warn:    #ffa502;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        /* ── PANTALLA DE ACCESO ── */
+        #screenAcceso {
+            min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+        }
+        .access-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+            padding: 44px 38px; width: 100%; max-width: 380px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.5);
+        }
+        .access-card .badge {
+            display: inline-flex; align-items: center; gap: 7px;
+            background: #141414; border: 1px solid var(--border);
+            color: var(--muted); border-radius: 50px;
+            padding: 5px 14px; font-size: 11px; font-weight: 700;
+            letter-spacing: 1px; text-transform: uppercase; margin-bottom: 18px;
+        }
+        .access-card h2 { font-size: 24px; font-weight: 900; margin-bottom: 6px; }
+        .access-card p  { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+
+        .field { margin-bottom: 16px; }
+        .field label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+        .iw { position: relative; }
+        .iw i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 13px; pointer-events: none; }
+        .iw input {
+            width: 100%; background: var(--input); border: 1.5px solid var(--border);
+            border-radius: 10px; color: var(--text); font-size: 15px;
+            padding: 12px 12px 12px 38px; outline: none; font-family: inherit;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .iw input:focus { border-color: var(--verde); box-shadow: 0 0 0 3px rgba(126,211,33,.15); }
+        .iw .eye { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; }
+
+        .err-msg { display: none; font-size: 12px; color: var(--error); margin-top: 6px; }
+        .err-msg.show { display: block; }
+
+        .btn-g {
+            width: 100%; padding: 14px;
+            background: #18181b;
+            color: #fff; border: none; border-radius: 10px;
+            font-size: 15px; font-weight: 800; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            transition: transform .2s, box-shadow .2s; font-family: inherit;
+            box-shadow: 0 6px 20px rgba(0,0,0,.15);
+        }
+        .btn-g:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0,0,0,.2); }
+
+        /* ── PANEL PRINCIPAL ── */
+        #screenPanel { display: none; }
+
+        .topbar {
+            background: #141414; border-bottom: 1px solid var(--border);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .topbar-logo { display: flex; align-items: center; gap: 10px; }
+        .topbar-logo img { height: 36px; }
+        .topbar-logo span { font-size: 16px; font-weight: 900; color: #f0f0f0; letter-spacing: 1px; }
+        .topbar-right { display: flex; align-items: center; gap: 12px; }
+        .topbar-tag {
+            background: #141414; border: 1px solid var(--border);
+            color: var(--muted); border-radius: 6px; padding: 4px 12px;
+            font-size: 12px; font-weight: 700;
+        }
+        .btn-logout {
+            background: var(--input); border: 1px solid var(--border);
+            color: var(--muted); border-radius: 8px; padding: 6px 14px;
+            font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
+            transition: border-color .2s, color .2s;
+        }
+        .btn-logout:hover { border-color: var(--error); color: var(--error); }
+
+        .panel-body { max-width: 1100px; margin: 0 auto; padding: 32px 20px; }
+
+        /* Stats */
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 32px; }
+        .stat-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+            padding: 20px; text-align: center;
+        }
+        .stat-card .num { font-size: 32px; font-weight: 900; }
+        .stat-card .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+        .stat-card.pend .num { color: var(--warn); }
+        .stat-card.apro .num { color: var(--verde); }
+        .stat-card.rech .num { color: var(--error); }
+
+        /* Filtros */
+        .filters { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .filter-btn {
+            background: var(--input); border: 1px solid var(--border);
+            color: var(--muted); border-radius: 8px; padding: 8px 18px;
+            font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
+            transition: all .2s;
+        }
+        .filter-btn.active { background: #141414; border-color: #f0f0f0; color: #f0f0f0; }
+
+        /* Tabla solicitudes */
+        .solicitudes { display: flex; flex-direction: column; gap: 14px; }
+
+        .solicitud-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+            padding: 22px 24px; transition: border-color .2s;
+        }
+        .solicitud-card:hover { border-color: #333; }
+        .solicitud-card.pendiente { border-left: 3px solid var(--warn); }
+        .solicitud-card.aprobado  { border-left: 3px solid var(--verde); }
+        .solicitud-card.rechazado { border-left: 3px solid var(--error); }
+
+        .sol-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+        .sol-nombre { font-size: 17px; font-weight: 800; }
+        .sol-empresa { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+        .estado-badge {
+            border-radius: 6px; padding: 4px 12px;
+            font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+            flex-shrink: 0;
+        }
+        .estado-badge.pendiente { background: rgba(255,165,2,.12); color: var(--warn); border: 1px solid rgba(255,165,2,.3); }
+        .estado-badge.aprobado  { background: rgba(126,211,33,.12); color: var(--verde); border: 1px solid rgba(126,211,33,.3); }
+        .estado-badge.rechazado { background: rgba(255,71,87,.12); color: var(--error); border: 1px solid rgba(255,71,87,.3); }
+
+        .sol-datos {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px; margin-bottom: 18px;
+        }
+        .dato { display: flex; flex-direction: column; gap: 2px; }
+        .dato .dk { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+        .dato .dv { font-size: 13px; }
+
+        .sol-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        .btn-aprobar {
+            display: flex; align-items: center; gap: 8px;
+            background: #18181b;
+            color: #fff; border: none; border-radius: 9px;
+            padding: 10px 20px; font-size: 13px; font-weight: 800;
+            cursor: pointer; font-family: inherit; transition: transform .2s, box-shadow .2s;
+            box-shadow: 0 4px 14px rgba(0,0,0,.15);
+        }
+        .btn-aprobar:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+        .btn-aprobar:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+        .btn-rechazar {
+            display: flex; align-items: center; gap: 8px;
+            background: rgba(255,71,87,.1); border: 1px solid rgba(255,71,87,.3);
+            color: var(--error); border-radius: 9px;
+            padding: 10px 20px; font-size: 13px; font-weight: 700;
+            cursor: pointer; font-family: inherit; transition: background .2s;
+        }
+        .btn-rechazar:hover { background: rgba(255,71,87,.18); }
+        .btn-rechazar:disabled { opacity: .5; cursor: not-allowed; }
+
+        .btn-wa {
+            display: flex; align-items: center; gap: 8px;
+            background: rgba(37,211,102,.1); border: 1px solid rgba(37,211,102,.3);
+            color: #25d366; border-radius: 9px;
+            padding: 10px 20px; font-size: 13px; font-weight: 700;
+            cursor: pointer; font-family: inherit; text-decoration: none;
+            transition: background .2s;
+        }
+        .btn-wa:hover { background: rgba(37,211,102,.18); }
+
+        /* Empty state */
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+        .empty-state i { font-size: 48px; margin-bottom: 16px; display: block; opacity: .3; }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+            background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+            padding: 14px 20px; font-size: 14px; font-weight: 600;
+            box-shadow: 0 8px 32px rgba(0,0,0,.4);
+            display: flex; align-items: center; gap: 10px;
+            transform: translateY(80px); opacity: 0;
+            transition: transform .3s, opacity .3s;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.ok   { border-left: 3px solid var(--verde); }
+        .toast.err  { border-left: 3px solid var(--error); }
+
+        /* Spinner inline */
+        .sp {
+            width: 14px; height: 14px;
+            border: 2px solid rgba(255,255,255,.3); border-top-color: #fff;
+            border-radius: 50%; animation: spin .6s linear infinite; display: none;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 600px) {
+            .topbar { padding: 12px 16px; }
+            .panel-body { padding: 20px 14px; }
+            .sol-datos { grid-template-columns: 1fr 1fr; }
+            .topbar-tag { display: none; }
+            .hide-mobile { display: none !important; }
+            .btn-logout span { display: none; }
+        }
+
+        /* ── TABS ── */
+        .tabs { display: flex; gap: 4px; margin-bottom: 28px; border-bottom: 2px solid var(--border); }
+        .tab-btn {
+            padding: 10px 22px; font-size: 14px; font-weight: 700;
+            background: none; border: none; color: var(--muted);
+            cursor: pointer; font-family: inherit;
+            border-bottom: 2px solid transparent; margin-bottom: -2px;
+            transition: color .2s, border-color .2s;
+        }
+        .tab-btn.active { color: #f0f0f0; border-bottom-color: #f0f0f0; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* ── PEDIDOS ── */
+        .pedido-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 14px; padding: 20px 22px; margin-bottom: 14px;
+        }
+        .pedido-card.pendiente  { border-left: 3px solid var(--warn); }
+        .pedido-card.confirmado { border-left: 3px solid var(--verde); }
+        .pedido-card.entregado  { border-left: 3px solid #2ed573; }
+        .pedido-card.cancelado  { border-left: 3px solid var(--error); }
+
+        .ped-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+        .ped-email  { font-size: 15px; font-weight: 800; }
+        .ped-fecha  { font-size: 12px; color: var(--muted); margin-top: 3px; }
+        .ped-items  { margin-bottom: 14px; }
+        .ped-item   { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+        .ped-item:last-child { border: none; }
+        .ped-item span { color: var(--muted); }
+        .ped-item strong { color: #f0f0f0; }
+        .ped-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+        .ped-total  { font-size: 20px; font-weight: 900; color: #f0f0f0; }
+
+        .estado-select {
+            background: var(--input); border: 1.5px solid var(--border);
+            color: var(--text); border-radius: 8px; padding: 7px 12px;
+            font-size: 13px; font-weight: 600; font-family: inherit;
+            cursor: pointer; outline: none; transition: border-color .2s;
+        }
+        .estado-select:focus { border-color: var(--verde); }
+        .btn-save-estado {
+            background: #141414; border: 1px solid var(--border);
+            color: #f0f0f0; border-radius: 8px; padding: 7px 16px;
+            font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+            transition: background .2s;
+        }
+        .btn-save-estado:hover { background: #e4e4e7; }
+
+        /* ── MODAL CREDENCIALES ── */
+        .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:1000; align-items:center; justify-content:center; padding:20px; }
+        .modal-overlay.open { display:flex; }
+        .modal-box { background:#141414; border:1px solid var(--border); border-radius:18px; padding:30px; width:100%; max-width:440px; box-shadow:0 20px 60px rgba(0,0,0,.12); }
+        .modal-box h3 { font-size:18px; font-weight:900; color:#18181b; margin-bottom:6px; }
+        .modal-box p  { font-size:13px; color:var(--muted); margin-bottom:20px; }
+        .cred-box { background:#1c1c1c; border:1.5px solid var(--border); border-radius:10px; padding:16px; margin-bottom:16px; font-size:13px; line-height:2; }
+        .cred-box strong { color:#18181b; }
+        .cred-box span { color:#3f3f46; }
+        .btn-wa-send { width:100%; padding:14px; background:linear-gradient(135deg,#25d366,#1da851); color:#fff; border:none; border-radius:10px; font-size:15px; font-weight:800; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:10px; }
+        .btn-cerrar-modal { width:100%; padding:10px; background:transparent; border:1px solid var(--border); color:var(--muted); border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
+        .btn-cerrar-modal:hover { border-color:var(--error); color:var(--error); }
+
+        .stats-pedidos { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 12px; margin-bottom: 24px; }
+        .sp-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; }
+        .sp-card .num { font-size: 28px; font-weight: 900; }
+        .sp-card .lbl { font-size: 11px; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: .7px; }
+    </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     PANTALLA 1 — ACCESO ADMIN
+══════════════════════════════════════ -->
+<div id="screenAcceso">
+    <div class="access-card">
+        <div class="badge"><i class="fas fa-shield-alt"></i> Acceso restringido</div>
+        <h2>Panel de Administración</h2>
+        <p>Solo el dueño de Suplementos DZ puede ingresar aquí.</p>
+
+        <div class="field">
+            <label>Contraseña de administrador</label>
+            <div class="iw">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="adminPass" placeholder="••••••••">
+                <button class="eye" onclick="toggleEye()"><i class="fas fa-eye" id="eyeIco"></i></button>
+            </div>
+            <span class="err-msg" id="accessErr">Contraseña incorrecta.</span>
+        </div>
+
+        <button class="btn-g" onclick="doAcceso()">
+            <i class="fas fa-sign-in-alt"></i> Entrar al panel
+        </button>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PANTALLA 2 — PANEL PRINCIPAL
+══════════════════════════════════════ -->
+<div id="screenPanel">
+    <!-- Top bar -->
+    <div class="topbar">
+        <div class="topbar-logo">
+            <img src="LOGO.png" alt="Logo" onerror="this.style.display='none'">
+            <span>SUPLEMENTOS DZ</span>
+        </div>
+        <div class="topbar-right">
+            <a href="catalogo.html" target="_blank" class="hide-mobile" style="display:flex;align-items:center;gap:7px;background:rgba(126,211,33,.1);border:1px solid rgba(126,211,33,.3);color:#7ed321;border-radius:8px;padding:7px 16px;font-size:13px;font-weight:700;text-decoration:none;transition:background .2s;" onmouseover="this.style.background='rgba(126,211,33,.2)'" onmouseout="this.style.background='rgba(126,211,33,.1)'">
+                <i class="fas fa-file-pdf"></i> Catálogo PDF
+            </a>
+            <span class="topbar-tag"><i class="fas fa-user-shield"></i> Admin</span>
+            <a onclick="volverTienda()" href="index.html" class="btn-home" style="text-decoration:none;display:flex;align-items:center;gap:7px;background:var(--bg-input);border:1px solid var(--border2);color:var(--muted);border-radius:8px;padding:6px 14px;cursor:pointer;font-size:13px;font-weight:600;"><i class="fas fa-home"></i><span> Volver a la tienda</span></a>
+        </div>
+    </div>
+
+    <div class="panel-body">
+
+        <!-- TABS -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('solicitudes', this)">
+                <i class="fas fa-users"></i> Solicitudes
+            </button>
+            <button class="tab-btn" onclick="switchTab('pedidos', this)">
+                <i class="fas fa-box"></i> Pedidos
+            </button>
+        </div>
+
+        <!-- TAB: SOLICITUDES -->
+        <div class="tab-content active" id="tab-solicitudes">
+            <div class="stats" id="statsRow">
+                <div class="stat-card pend"><div class="num" id="numPend">—</div><div class="lbl">Pendientes</div></div>
+                <div class="stat-card apro"><div class="num" id="numApro">—</div><div class="lbl">Aprobados</div></div>
+                <div class="stat-card rech"><div class="num" id="numRech">—</div><div class="lbl">Rechazados</div></div>
+                <div class="stat-card"><div class="num" id="numTot">—</div><div class="lbl">Total</div></div>
+            </div>
+            <div class="filters">
+                <button class="filter-btn active" onclick="setFiltro('todos', this)">Todos</button>
+                <button class="filter-btn" onclick="setFiltro('pendiente', this)">Pendientes</button>
+                <button class="filter-btn" onclick="setFiltro('aprobado', this)">Aprobados</button>
+                <button class="filter-btn" onclick="setFiltro('rechazado', this)">Rechazados</button>
+            </div>
+            <div class="solicitudes" id="listaSolicitudes">
+                <div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Cargando solicitudes...</p></div>
+            </div>
+        </div>
+
+        <!-- TAB: PEDIDOS -->
+        <div class="tab-content" id="tab-pedidos">
+            <div class="stats-pedidos" id="statsPedidos">
+                <div class="sp-card"><div class="num" id="spTotal">—</div><div class="lbl">Total pedidos</div></div>
+                <div class="sp-card"><div class="num" style="color:var(--warn);" id="spPend">—</div><div class="lbl">Pendientes</div></div>
+                <div class="sp-card"><div class="num" style="color:var(--verde);" id="spConf">—</div><div class="lbl">Confirmados</div></div>
+                <div class="sp-card"><div class="num" style="color:#2ed573;" id="spEntr">—</div><div class="lbl">Entregados</div></div>
+                <div class="sp-card"><div class="num" style="color:var(--verde);font-size:18px;" id="spValor">—</div><div class="lbl">Total vendido</div></div>
+            </div>
+            <div class="filters" id="filtrosPedidos">
+                <button class="filter-btn active" onclick="setFiltroPed('todos', this)">Todos</button>
+                <button class="filter-btn" onclick="setFiltroPed('pendiente', this)">⏳ Pendientes</button>
+                <button class="filter-btn" onclick="setFiltroPed('confirmado', this)">✅ Confirmados</button>
+                <button class="filter-btn" onclick="setFiltroPed('entregado', this)">📦 Entregados</button>
+            </div>
+            <div id="listaPedidos">
+                <div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Cargando pedidos...</p></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Modal Credenciales -->
+<div class="modal-overlay" id="modalCredenciales">
+    <div class="modal-box">
+        <h3><i class="fas fa-check-circle"></i> Distribuidor aprobado</h3>
+        <p>El usuario fue creado correctamente. Envíale estas credenciales por WhatsApp:</p>
+        <div class="cred-box" id="credContent"></div>
+        <button class="btn-wa-send" id="btnEnviarWA">
+            <i class="fab fa-whatsapp" style="font-size:20px;"></i> Enviar por WhatsApp
+        </button>
+        <button class="btn-cerrar-modal" onclick="cerrarModalCred()">
+            Ya lo envié — Cerrar
+        </button>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  CONFIGURACIÓN
+// ════════════════════════════════════════════════════════
+const CONFIG = {
+    // Contraseña para entrar al panel (cámbiala por una que solo tú sepas)
+    ADMIN_PASSWORD: 'Danilo1030',
+
+    // Supabase
+    SUPABASE_URL:         'YOUR_SUPABASE_URL',
+    SUPABASE_ANON:        'YOUR_SUPABASE_ANON_KEY',
+
+    // Service Role Key — la necesitas para crear usuarios en Supabase
+    // Ve a: Supabase → Settings → API Keys → Secret keys → copia la "default"
+    // IMPORTANTE: esta página está protegida por contraseña, solo tú la ves
+    SUPABASE_SERVICE_KEY: 'YOUR_SUPABASE_SERVICE_KEY',
+
+    // Contraseña temporal que recibirá el distribuidor
+    TEMP_PASSWORD:        'DistribuidorDZ2024!',
+
+    // Tu WhatsApp
+    OWNER_WA:             '573187399877',
+
+    // URL de tu tienda (para incluir en el mensaje al distribuidor)
+    TIENDA_URL:           'https://suplementos-dz.pages.dev',
+};
+// ════════════════════════════════════════════════════════
+
+const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON);
+let filtroActual = 'todos';
+let todasSolicitudes = [];
+
+// ── ACCESO ──────────────────────────────────────────────
+function toggleEye() {
+    const inp = document.getElementById('adminPass');
+    const ico = document.getElementById('eyeIco');
+    if (inp.type === 'password') { inp.type = 'text'; ico.className = 'fas fa-eye-slash'; }
+    else { inp.type = 'password'; ico.className = 'fas fa-eye'; }
+}
+
+function doAcceso() {
+    const pass = document.getElementById('adminPass').value;
+    const err  = document.getElementById('accessErr');
+    if (pass === CONFIG.ADMIN_PASSWORD) {
+        err.classList.remove('show');
+        sessionStorage.setItem('dz_admin', '1');
+        localStorage.setItem('dz_admin', '1');
+        localStorage.setItem('dz_distribuidor', JSON.stringify({ email: 'zapatamarindanilo@gmail.com', uid: 'admin' }));
+        const esMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (esMobile) {
+            window.location.href = 'index.html';
+        } else {
+            document.getElementById('screenAcceso').style.display = 'none';
+            document.getElementById('screenPanel').style.display  = 'block';
+            cargarSolicitudes();
+        }
+    } else {
+        err.classList.add('show');
+        document.getElementById('adminPass').value = '';
+    }
+}
+
+document.getElementById('adminPass').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doAcceso();
+});
+
+function volverTienda() {
+    // Reforzar sesión admin en localStorage antes de salir
+    localStorage.setItem('dz_admin', '1');
+    localStorage.setItem('dz_distribuidor', JSON.stringify({ email: 'zapatamarindanilo@gmail.com', uid: 'admin' }));
+    // La navegación la hace el href del link
+}
+
+function salirAdmin() {
+    sessionStorage.removeItem('dz_admin');
+    localStorage.removeItem('dz_admin');
+    localStorage.removeItem('dz_distribuidor');
+    window.location.href = 'index.html';
+}
+
+// Restaurar sesión si ya estaba logueado en esta pestaña
+// O si viene de hacer login como admin en index.html
+if (sessionStorage.getItem('dz_admin') === '1' || localStorage.getItem('dz_admin') === '1') {
+    document.getElementById('screenAcceso').style.display = 'none';
+    document.getElementById('screenPanel').style.display  = 'block';
+    cargarSolicitudes();
+}
+
+// ── CARGAR SOLICITUDES ──────────────────────────────────
+async function cargarSolicitudes() {
+    const { data, error } = await sb
+        .from('solicitudes_distribuidores')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+    if (error) { mostrarToast('Error al cargar solicitudes', 'err'); return; }
+
+    todasSolicitudes = data || [];
+    actualizarStats();
+    renderSolicitudes();
+}
+
+function actualizarStats() {
+    const pend = todasSolicitudes.filter(s => s.estado === 'pendiente').length;
+    const apro = todasSolicitudes.filter(s => s.estado === 'aprobado').length;
+    const rech = todasSolicitudes.filter(s => s.estado === 'rechazado').length;
+    document.getElementById('numPend').textContent = pend;
+    document.getElementById('numApro').textContent = apro;
+    document.getElementById('numRech').textContent = rech;
+    document.getElementById('numTot').textContent  = todasSolicitudes.length;
+}
+
+function setFiltro(filtro, btn) {
+    filtroActual = filtro;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderSolicitudes();
+}
+
+function renderSolicitudes() {
+    const lista = document.getElementById('listaSolicitudes');
+    const filtradas = filtroActual === 'todos'
+        ? todasSolicitudes
+        : todasSolicitudes.filter(s => s.estado === filtroActual);
+
+    if (filtradas.length === 0) {
+        lista.innerHTML = `<div class="empty-state"><i class="fas fa-inbox"></i><p>No hay solicitudes ${filtroActual === 'todos' ? '' : 'con estado "' + filtroActual + '"'}</p></div>`;
+        return;
+    }
+
+    lista.innerHTML = filtradas.map(s => `
+        <div class="solicitud-card ${s.estado}" id="card-${s.id}">
+            <div class="sol-header">
+                <div>
+                    <div class="sol-nombre">${s.nombre}</div>
+                    <div class="sol-empresa">${s.empresa}${s.nit && s.nit !== '—' ? ' · NIT: ' + s.nit : ''}</div>
+                </div>
+                <span class="estado-badge ${s.estado}">${estadoLabel(s.estado)}</span>
+            </div>
+            <div class="sol-datos">
+                <div class="dato"><span class="dk">Cédula</span><span class="dv">${s.cedula}</span></div>
+                <div class="dato"><span class="dk">Email</span><span class="dv">${s.email}</span></div>
+                <div class="dato"><span class="dk">Teléfono</span><span class="dv">${s.telefono}</span></div>
+                <div class="dato"><span class="dk">Ciudad</span><span class="dv">${s.ciudad}</span></div>
+                <div class="dato"><span class="dk">Cómo vende</span><span class="dv">${s.mensaje || '—'}</span></div>
+                <div class="dato"><span class="dk">Fecha</span><span class="dv">${s.fecha || formatFecha(s.created_at)}</span></div>
+            </div>
+            <div class="sol-actions">
+                ${s.estado === 'pendiente' ? `
+                    <button class="btn-aprobar" id="btnAp-${s.id}" onclick="aprobar('${s.id}', '${s.email}', '${s.nombre}')">
+                        <div class="sp" id="sp-${s.id}"></div>
+                        <i class="fas fa-check" id="ico-${s.id}"></i> Aprobar distribuidor
+                    </button>
+                    <button class="btn-rechazar" onclick="rechazar('${s.id}')">
+                        <i class="fas fa-times"></i> Rechazar
+                    </button>
+                ` : ''}
+                <a class="btn-wa"
+                   href="https://wa.me/57${s.telefono}?text=Hola%20${encodeURIComponent(s.nombre)}%21%20Soy%20de%20Suplementos%20DZ."
+                   target="_blank">
+                    <i class="fab fa-whatsapp"></i> Escribir por WhatsApp
+                </a>
+            </div>
+        </div>
+    `).join('');
+}
+
+function estadoLabel(e) {
+    return { pendiente: '⏳ Pendiente', aprobado: '✅ Aprobado', rechazado: '❌ Rechazado' }[e] || e;
+}
+
+function formatFecha(iso) {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'short', timeStyle: 'short' });
+}
+
+// ── APROBAR ─────────────────────────────────────────────
+async function aprobar(id, email, nombre) {
+    if (!confirm(`¿Aprobar a ${nombre} como distribuidor?\n\nSe creará su cuenta y recibirá sus credenciales por WhatsApp.`)) return;
+
+    // Mostrar spinner
+    document.getElementById(`btnAp-${id}`).disabled = true;
+    document.getElementById(`sp-${id}`).style.display = 'block';
+    document.getElementById(`ico-${id}`).style.display = 'none';
+
+    try {
+        // 1. Crear usuario en Supabase Auth
+        await crearUsuarioSupabase(email, nombre, obtenerTelefonoDistribuidor(email));
+
+        // 2. Actualizar estado en DB
+        await sb.from('solicitudes_distribuidores').update({ estado: 'aprobado' }).eq('id', id);
+
+        // 3. Mostrar modal con credenciales para enviar por WhatsApp
+        const telefono = obtenerTelefonoDistribuidor(email);
+        mostrarModalCredenciales(nombre, email, telefono);
+
+        // 4. Actualizar UI
+        const card = document.getElementById(`card-${id}`);
+        card.className = 'solicitud-card aprobado';
+        const sol = todasSolicitudes.find(s => s.id === id);
+        if (sol) sol.estado = 'aprobado';
+        actualizarStats();
+        renderSolicitudes();
+        mostrarToast('Distribuidor aprobado correctamente', 'ok');
+
+    } catch (err) {
+        console.error(err);
+        mostrarToast('Error al aprobar: ' + (err.message || 'intenta de nuevo'), 'err');
+        document.getElementById(`btnAp-${id}`).disabled = false;
+        document.getElementById(`sp-${id}`).style.display = 'none';
+        document.getElementById(`ico-${id}`).style.display = 'block';
+    }
+}
+
+async function crearUsuarioSupabase(email, nombre, telefono) {
+    const WORKER_URL = 'https://raspy-mud-a1b5.zapatamarindanilo.workers.dev';
+    const res = await fetch(`${WORKER_URL}/api/crear-distribuidor`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, nombre, telefono })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Error creando usuario');
+    return data;
+}
+
+function mostrarModalCredenciales(nombre, email, telefono) {
+    const msg =
+        `Hola ${nombre}! Tu solicitud como distribuidor de Suplementos DZ ha sido APROBADA.\n\n` +
+        `Aqui tienes tus datos de acceso:\n` +
+        `Email: ${email}\n` +
+        `Contrasena temporal: ${CONFIG.TEMP_PASSWORD}\n\n` +
+        `Ingresa aqui: ${CONFIG.TIENDA_URL}/login.html\n\n` +
+        `Al iniciar sesion por primera vez te pedira crear tu propia contrasena.\n\n` +
+        `Bienvenido al equipo!`;
+
+    // Mostrar credenciales en el modal
+    document.getElementById('credContent').innerHTML = `
+        <div><strong>Nombre:</strong> <span>${nombre}</span></div>
+        <div><strong>Email:</strong> <span>${email}</span></div>
+        <div><strong>Contraseña temporal:</strong> <span>${CONFIG.TEMP_PASSWORD}</span></div>
+        <div><strong>Link de acceso:</strong> <span>${CONFIG.TIENDA_URL}/login.html</span></div>
+    `;
+
+    // Configurar botón de WhatsApp — compatible con iOS, Android, Windows, Mac
+    const waUrl = `https://wa.me/57${telefono}?text=${encodeURIComponent(msg)}`;
+    const btnWA = document.getElementById('btnEnviarWA');
+    btnWA.onclick = () => {
+        const a = document.createElement('a');
+        a.href = waUrl;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    };
+
+    document.getElementById('modalCredenciales').classList.add('open');
+}
+
+function cerrarModalCred() {
+    document.getElementById('modalCredenciales').classList.remove('open');
+}
+
+function obtenerTelefonoDistribuidor(email) {
+    const sol = todasSolicitudes.find(s => s.email === email);
+    return sol ? sol.telefono : '';
+}
+
+// ── RECHAZAR ────────────────────────────────────────────
+async function rechazar(id) {
+    if (!confirm('¿Rechazar esta solicitud?')) return;
+    const { error } = await sb.from('solicitudes_distribuidores').update({ estado: 'rechazado' }).eq('id', id);
+    if (error) { mostrarToast('Error al rechazar', 'err'); return; }
+    const sol = todasSolicitudes.find(s => s.id === id);
+    if (sol) sol.estado = 'rechazado';
+    actualizarStats();
+    renderSolicitudes();
+    mostrarToast('Solicitud rechazada', 'ok');
+}
+
+// ── TOAST ────────────────────────────────────────────────
+function mostrarToast(msg, tipo = 'ok') {
+    const t = document.getElementById('toast');
+    t.className = `toast ${tipo} show`;
+    t.innerHTML = `<i class="fas fa-${tipo === 'ok' ? 'check-circle' : 'exclamation-circle'}"></i> ${msg}`;
+    setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ── TABS ─────────────────────────────────────────────────
+function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+    if (tab === 'pedidos' && todosPedidos.length === 0) cargarPedidos();
+}
+
+// ── PEDIDOS ──────────────────────────────────────────────
+let todosPedidos = [];
+let filtroPedActual = 'todos';
+
+async function cargarPedidos() {
+    const lista = document.getElementById('listaPedidos');
+    lista.innerHTML = '<div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Cargando pedidos...</p></div>';
+
+    const { data, error } = await sb
+        .from('pedidos_distribuidores')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+    if (error) { mostrarToast('Error al cargar pedidos', 'err'); return; }
+    todosPedidos = data || [];
+    actualizarStatsPedidos();
+    renderPedidos();
+}
+
+function actualizarStatsPedidos() {
+    const pend = todosPedidos.filter(p => p.estado === 'pendiente').length;
+    const conf = todosPedidos.filter(p => p.estado === 'confirmado').length;
+    const entr = todosPedidos.filter(p => p.estado === 'entregado').length;
+    const valor = todosPedidos.reduce((s, p) => s + (p.total || 0), 0);
+    document.getElementById('spTotal').textContent = todosPedidos.length;
+    document.getElementById('spPend').textContent  = pend;
+    document.getElementById('spConf').textContent  = conf;
+    document.getElementById('spEntr').textContent  = entr;
+    document.getElementById('spValor').textContent = '$' + Number(valor).toLocaleString('es-CO');
+}
+
+function setFiltroPed(estado, btn) {
+    filtroPedActual = estado;
+    document.querySelectorAll('#filtrosPedidos .filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderPedidos();
+}
+
+function renderPedidos() {
+    const lista = document.getElementById('listaPedidos');
+    const filtrados = filtroPedActual === 'todos'
+        ? todosPedidos
+        : todosPedidos.filter(p => p.estado === filtroPedActual);
+
+    if (filtrados.length === 0) {
+        lista.innerHTML = `<div class="empty-state"><i class="fas fa-box-open"></i><p>Sin pedidos${filtroPedActual !== 'todos' ? ' con estado "' + filtroPedActual + '"' : ''}</p></div>`;
+        return;
+    }
+
+    const estadoColor = { pendiente:'#ffa502', confirmado:'#7ed321', entregado:'#2ed573', cancelado:'#ff4757' };
+
+    lista.innerHTML = filtrados.map(p => {
+        const fecha = new Date(p.created_at).toLocaleString('es-CO', {
+            dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Bogota'
+        });
+        const color = estadoColor[p.estado] || '#888';
+        const items = (p.items || []).map(i => `
+            <div class="ped-item">
+                <span>${i.nombre}${i.sabor ? ' <em style="color:#555;">(${i.sabor})</em>' : ''} ×${i.cantidad}</span>
+                <strong>$${Number(i.subtotal).toLocaleString('es-CO')}</strong>
+            </div>`).join('');
+
+        return `
+        <div class="pedido-card ${p.estado}" id="ped-${p.id}">
+            <div class="ped-header">
+                <div>
+                    <div class="ped-email"><i class="fas fa-user" style="color:var(--verde);margin-right:6px;font-size:13px;"></i>${p.distribuidor_email}</div>
+                    <div class="ped-fecha">${fecha}</div>
+                </div>
+                <span style="background:${color}22;border:1px solid ${color}55;color:${color};border-radius:6px;padding:5px 14px;font-size:12px;font-weight:700;">${p.estado.toUpperCase()}</span>
+            </div>
+            <div class="ped-items">${items}</div>
+            <div class="ped-footer">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <select class="estado-select" id="sel-${p.id}">
+                        <option value="pendiente"  ${p.estado==='pendiente'  ? 'selected':''}>⏳ Pendiente</option>
+                        <option value="confirmado" ${p.estado==='confirmado' ? 'selected':''}>✅ Confirmado</option>
+                        <option value="entregado"  ${p.estado==='entregado'  ? 'selected':''}>📦 Entregado</option>
+                        <option value="cancelado"  ${p.estado==='cancelado'  ? 'selected':''}>❌ Cancelado</option>
+                    </select>
+                    <button class="btn-save-estado" onclick="guardarEstado('${p.id}')">
+                        <i class="fas fa-save"></i> Guardar
+                    </button>
+                </div>
+                <div class="ped-total">$${Number(p.total).toLocaleString('es-CO')}</div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+async function guardarEstado(id) {
+    const nuevoEstado = document.getElementById('sel-' + id).value;
+    const { error } = await sb
+        .from('pedidos_distribuidores')
+        .update({ estado: nuevoEstado })
+        .eq('id', id);
+
+    if (error) { mostrarToast('Error al guardar estado', 'err'); return; }
+
+    const ped = todosPedidos.find(p => p.id === id);
+    if (ped) ped.estado = nuevoEstado;
+
+    // Descontar inventario automáticamente al confirmar
+    if (nuevoEstado === 'confirmado') {
+        await descontarInventario(ped);
+    }
+
+    actualizarStatsPedidos();
+    renderPedidos();
+    mostrarToast('Estado actualizado: ' + nuevoEstado + ' — Abriendo WhatsApp...', 'ok');
+
+    // Notificar al distribuidor
+    await notificarDistribuidor(ped, nuevoEstado);
+}
+
+async function descontarInventario(ped) {
+    if (!ped || !ped.items || !ped.items.length) return;
+
+    try {
+        const WORKER_URL = 'https://raspy-mud-a1b5.zapatamarindanilo.workers.dev';
+
+        // 1. Cargar DB actual del Worker
+        const res = await fetch(`${WORKER_URL}/api/load`);
+        const db = await res.json();
+        if (!db || !db.inventory) throw new Error('No se pudo cargar el inventario');
+
+        let cambios = [];
+        let sinStock = [];
+
+        // 2. Descontar cada item del pedido
+        ped.items.forEach(item => {
+            // Buscar el producto por nombre en el catálogo
+            const prod = (db.products || []).find(p =>
+                p.name && item.nombre && p.name.toLowerCase() === item.nombre.replace(/ - Sabor:.*$/i, '').trim().toLowerCase()
+            );
+            if (!prod) return;
+
+            const pid = prod.id;
+            const cantidad = item.cantidad || 1;
+            const sabor = item.sabor || null;
+
+            // Buscar en todas las sedes (prioridad: lavictoria, zarzal, launion, bodega)
+            const sedes = ['lavictoria', 'zarzal', 'launion', 'bodega'];
+            let restante = cantidad;
+
+            for (const sede of sedes) {
+                if (restante <= 0) break;
+                const inv = db.inventory[sede] && db.inventory[sede][pid];
+                if (!inv || inv.qty <= 0) continue;
+
+                const disponible = inv.qty;
+                const aDescontar = Math.min(restante, disponible);
+
+                // Descontar sabor si aplica
+                if (sabor && inv.sabores && inv.sabores[sabor] !== undefined) {
+                    inv.sabores[sabor] = Math.max(0, (inv.sabores[sabor] || 0) - aDescontar);
+                }
+
+                inv.qty = Math.max(0, inv.qty - aDescontar);
+                if (inv.qty === 0) delete db.inventory[sede][pid];
+
+                restante -= aDescontar;
+                cambios.push(`${item.nombre} x${aDescontar} de ${sede}`);
+            }
+
+            if (restante > 0) {
+                sinStock.push(`${item.nombre} (faltan ${restante} uds)`);
+            }
+        });
+
+        if (cambios.length === 0) {
+            mostrarToast('No se encontraron productos en inventario para descontar', 'err');
+            return;
+        }
+
+        // 3. Guardar DB actualizada en el Worker
+        db.lastModified = new Date().toISOString();
+        await fetch(`${WORKER_URL}/api/save`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(db)
+        });
+
+        if (sinStock.length > 0) {
+            mostrarToast('Inventario actualizado. Sin stock suficiente: ' + sinStock[0], 'err');
+        } else {
+            mostrarToast('Inventario descontado automaticamente', 'ok');
+        }
+
+    } catch(e) {
+        console.error('Error al descontar inventario:', e);
+        mostrarToast('Pedido confirmado pero error al descontar inventario: ' + e.message, 'err');
+    }
+}
+
+async function notificarDistribuidor(ped, nuevoEstado) {
+    if (!ped) return;
+
+    let telefono = '';
+    try {
+        const { data } = await sb
+            .from('solicitudes_distribuidores')
+            .select('telefono')
+            .eq('email', ped.distribuidor_email)
+            .limit(1);
+        if (data && data.length > 0) telefono = data[0].telefono || '';
+    } catch(e) {}
+
+    const estadoInfo = {
+        confirmado: { prefijo: '[CONFIRMADO]', texto: 'ha sido CONFIRMADO', detalle: 'Estamos preparando tu pedido.' },
+        entregado:  { prefijo: '[ENTREGADO]',  texto: 'ha sido ENTREGADO',  detalle: 'Gracias por tu compra. Esperamos verte pronto.' },
+        cancelado:  { prefijo: '[CANCELADO]',  texto: 'ha sido CANCELADO',  detalle: 'Contactanos si tienes dudas.' },
+        pendiente:  { prefijo: '[PENDIENTE]',  texto: 'esta PENDIENTE',     detalle: 'Pronto lo confirmaremos.' },
+    };
+    const info = estadoInfo[nuevoEstado] || { prefijo: '[ACTUALIZADO]', texto: 'ha cambiado de estado', detalle: '' };
+
+    const itemsTexto = (ped.items || [])
+        .map(i => `- ${i.nombre}${i.sabor ? ' (' + i.sabor + ')' : ''} x${i.cantidad} $${Number(i.subtotal).toLocaleString('es-CO')}`)
+        .join('\n');
+
+    const msg = encodeURIComponent(
+        `Hola! Tu pedido en *Suplementos DZ* ${info.texto} ${info.prefijo}\n\n` +
+        `*Resumen:*\n${itemsTexto}\n\n` +
+        `*Total: $${Number(ped.total).toLocaleString('es-CO')}*\n\n` +
+        `${info.detalle}\n\n` +
+        `Ver estado: https://suplementos-dz.pages.dev/mis-pedidos.html`
+    );
+
+    if (telefono) {
+        // Compatible con iOS, Android, Windows y Mac
+        const a = document.createElement('a');
+        a.href = `https://wa.me/57${telefono}?text=${msg}`;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    } else {
+        mostrarToast('Sin telefono registrado para este distribuidor', 'err');
+    }
+}
+</script>
+</body>
+</html>
